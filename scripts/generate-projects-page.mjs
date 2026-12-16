@@ -145,6 +145,6 @@ const sitemapPath=join(root,'sitemap.xml');
 let xml=readFileSync(sitemapPath,'utf8');
 if(!xml.includes('</urlset>'))throw Error('Sitemap root missing; run SEO generator before project generator.');
 for(const p of paths)if(xml.includes('<loc>'+canonical(p)+'</loc>'))throw Error('Duplicate sitemap entry: '+p);
-xml=xml.replace('</urlset>',paths.map(p=>'  <url><loc>'+canonical(p)+'</loc></url>').join('\n')+'\n</urlset>');
+xml=xml.replace('</urlset>',paths.map(p=>'  <url><loc>'+canonical(p)+'</loc><lastmod>2026-12-16</lastmod></url>').join('\n')+'\n</urlset>');
 writeFileSync(sitemapPath,xml,'utf8');
 console.log('Generated '+paths.length+' canonical portfolio pages for '+websites.length+' verified web and Android repositories.');

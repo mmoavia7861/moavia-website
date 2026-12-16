@@ -103,7 +103,7 @@ export const FounderSection: React.FC<FounderSectionProps> = ({ onDirectConsulta
               <div className="mt-5 space-y-2 text-xs">
                 <div className="flex items-center gap-2 text-[#65738B]">
                   <MapPin className="w-4 h-4 text-[#5265D8] shrink-0" />
-                  <span className="font-semibold text-[#18243A]">Islamabad, Pakistan</span>
+                  <span className="font-semibold text-[#18243A]">worldwide</span>
                 </div>
                 <div className="flex items-center gap-2 text-[#65738B]">
                   <Mail className="w-4 h-4 text-[#8B63D8] shrink-0" />
@@ -181,7 +181,7 @@ export const FounderSection: React.FC<FounderSectionProps> = ({ onDirectConsulta
             </p>
 
             <div className="space-y-4 text-sm text-[#65738B] leading-relaxed">
-              <p>Moavia Hassan founded Moavia SEO Pro in Islamabad, Pakistan. The public portfolio includes agency website projects that visitors can inspect directly.</p>
+              <p>Moavia Hassan founded Moavia SEO Pro. The public portfolio includes agency website projects that visitors can inspect directly.</p>
               <p>His published work and interests cover technical SEO, WordPress and React websites, AI-assisted prototyping, and digital advertising planning. Project scopes and deliverables are discussed according to individual requirements.</p>
               <p>Explore the <a href="/projects/" className="text-[#4353BC] underline">website portfolio</a>, <a href="https://github.com/mmoavia7861" target="_blank" rel="noopener noreferrer" className="text-[#4353BC] underline">GitHub profile</a> and <a href="https://www.linkedin.com/in/moavia-hassan-seo/" target="_blank" rel="noopener noreferrer" className="text-[#4353BC] underline">LinkedIn profile</a>. Qualifications and client results will only be published with supporting evidence.</p>
               <p className="text-xs">Portrait shown is an illustration, not a verified personal photograph.</p>

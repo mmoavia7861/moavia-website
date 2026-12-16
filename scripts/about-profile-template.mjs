@@ -5,7 +5,7 @@ export function aboutProfileHero() {
     '<section class="about-profile-hero" aria-labelledby="about-profile-heading">',
     '<div class="wrap about-profile-hero-grid">',
     '<div class="about-profile-hero-copy">',
-    '<span class="about-profile-eyebrow">Student developer · Islamabad, Pakistan</span>',
+    '<span class="about-profile-eyebrow">Web · Android · AI · SEO</span>',
     '<h1 id="about-profile-heading">About Moavia Hassan<em>Building with purpose.</em></h1>',
     '<p class="about-profile-hero-lead">I create responsive websites, practical online tools and SEO-focused digital experiences, while growing my skills in Android development and AI automation.</p>',
     '<p class="about-profile-hero-detail">My approach combines thoughtful design, real-world problem solving and learning through public projects. I would rather share working examples than promise results I cannot verify.</p>',

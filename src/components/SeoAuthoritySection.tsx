@@ -14,8 +14,8 @@ const questions = [
     "Generative Engine Optimization means making reliable information easier for AI-supported discovery systems to find, evaluate and reference. Useful work includes crawlable content, clear company identity, original evidence, updated pages and links from genuine third-party sources. AI citations are selected by independent systems and cannot be bought or promised through a markup file."
   ],
   [
-    "Can an Islamabad-based agency help clients outside Pakistan?",
-    "An Islamabad-based digital agency can discuss remote website, search and advertising projects with businesses in other cities or countries. Project scope, time zones, platform access, fees and communication methods should be agreed in advance. Being based in Islamabad does not automatically mean the agency operates a publicly staffed storefront or qualifies for a Google Business Profile."
+    "Can a remote specialist help clients in other countries?",
+    "A digital agency can discuss remote website, search and advertising projects with businesses in other cities or countries. Project scope, time zones, platform access, fees and communication methods should be agreed in advance. Working online does not automatically mean the agency operates a publicly staffed storefront or qualifies for a Google Business Profile."
   ],
   [
     "How do I evaluate an SEO agency without ranking guarantees?",
@@ -29,7 +29,7 @@ export const SeoAuthoritySection: React.FC = () => (
       <div className="max-w-3xl mx-auto">
         <p className="text-xs font-bold uppercase tracking-wider text-[#4353BC]">SEO · AEO · GEO</p>
         <h2 id="seo-answers-title" className="text-3xl sm:text-4xl font-extrabold text-[#18243A] mt-2">Answers to common digital marketing questions</h2>
-        <p className="text-[#52607A] mt-3 leading-relaxed">Clear information about search visibility, AI-assisted discovery and working with an Islamabad-based agency. Rankings, citations and revenue are not guaranteed.</p>
+        <p className="text-[#52607A] mt-3 leading-relaxed">Clear information about search visibility, AI-assisted discovery and working with a remote specialist. Rankings, citations and revenue are not guaranteed.</p>
         <div className="space-y-3 mt-8">
           {questions.map(([question, answer]) => (
             <details key={question} className="rounded-2xl bg-white border border-[#E7EAF2] px-5 py-4 group">

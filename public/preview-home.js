@@ -1,0 +1,323 @@
+/* Ported from approved preview index.html inline scripts (2026-12-16).
+   Adaptations: waits for React mount, lazy-loads GSAP/Lenis/Three.js from the
+   same CDNs the preview used, fixes a clock syntax error, honours reduced motion. */
+(function(){
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function load(src){return new Promise(function(res){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=res;document.head.appendChild(s)})}
+function ready(){return document.querySelector('.hero')&&document.getElementById('loader')}
+function start(){
+ if(reduced){var l=document.getElementById('loader');if(l)l.classList.add('done');
+  document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('in')});return}
+ Promise.all([
+  load('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js'),
+  load('https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js')
+ ]).then(function(){return load('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js')})
+ .then(function(){ main();
+   var idle=window.requestIdleCallback||function(f){setTimeout(f,600)};
+   idle(function(){load('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js').then(globe)});
+ });
+}
+function main(){
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+
+// scroll progress + cursor glow
+const prog=document.getElementById('progress'),glow=document.getElementById('glow');
+addEventListener('scroll',()=>{const h=document.documentElement;prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px'});
+// 3D tilt: phone + cards follow the mouse
+function tilt(el,max){el.addEventListener('mousemove',e=>{const b=el.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;el.style.transform=`rotateY(${x*max}deg) rotateX(${-y*max}deg) translateY(-6px)`});el.addEventListener('mouseleave',()=>el.style.transform='')}
+document.querySelectorAll('.card').forEach(c=>tilt(c,14));
+const phone=document.querySelector('.phone');
+if(phone){phone.style.animation='none';tilt(phone,22)}
+// animated counters
+document.querySelectorAll('.stat b').forEach(el=>{const t=el.textContent;const m=t.match(/^(\d+)(.*)$/);if(!m)return;const end=+m[1],suf=m[2];let n=0;const iv=setInterval(()=>{n+=Math.ceil(end/28);if(n>=end){n=end;clearInterval(iv)}el.textContent=n+suf},45)});
+// working project filters
+document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('[data-filter]').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+ const f=btn.dataset.filter;
+ document.querySelectorAll('.card').forEach(c=>c.classList.toggle('hide',f!=='all'&&c.dataset.cat!==f));
+}));
+// magnetic buttons
+document.querySelectorAll('.btn,.ghost').forEach(b=>{b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.28}px)`});b.addEventListener('mouseleave',()=>b.style.transform='')});
+
+
+if(window.gsap && window.ScrollTrigger){
+ gsap.registerPlugin(ScrollTrigger);
+ // Hero entrance timeline
+ gsap.timeline({defaults:{ease:'power3.out'}})
+.from('.nav',{y:-70,opacity:0,duration:.8})
+.from('.hero.tag',{x:-40,opacity:0,duration:.7},'-=.4')
+.from('.hero p.lead',{y:34,opacity:0,duration:.8},'-=.3')
+.from('.hero.cta > *',{y:26,opacity:0,stagger:.12,duration:.6},'-=.45')
+.from('.stat',{y:30,opacity:0,stagger:.1,duration:.6},'-=.35')
+.from('.phone',{x:120,rotationY:-38,opacity:0,duration:1.15,ease:'power4.out'},'-=.9');
+ // Phone rotates + rises as you scroll (scrubbed 3D)
+ gsap.to('.phone',{rotationY:14,rotationX:-5,y:-70,ease:'none',
+ scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
+ gsap.to('.bigword',{x:-160,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
+ gsap.to('.badge-rot',{y:90,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
+ // Section headings rise with clip
+ document.querySelectorAll('section h2').forEach(h=>{
+ gsap.from(h,{y:60,opacity:0,duration:.9,ease:'power3.out',
+ scrollTrigger:{trigger:h,start:'top 86%'}});
+ });
+ // Service rows slide in one by one, slight 3D
+ gsap.from('.row',{x:-90,opacity:0,rotationY:8,stagger:.14,duration:.85,ease:'power3.out',
+ scrollTrigger:{trigger:'.services',start:'top 82%'}});
+ // Work cards flip up in 3D stagger
+ gsap.from('.card',{y:90,opacity:0,rotationX:38,stagger:.13,duration:.9,ease:'power3.out',
+ scrollTrigger:{trigger:'.cards',start:'top 85%'}});
+ // Process + blog cards pop with rotation
+ gsap.from('.step',{y:70,opacity:0,rotation:-3,stagger:.12,duration:.8,ease:'back.out(1.6)',
+ scrollTrigger:{trigger:'.process',start:'top 85%'}});
+ gsap.from('.post',{y:70,opacity:0,stagger:.13,duration:.8,ease:'power3.out',
+ scrollTrigger:{trigger:'.blog',start:'top 86%'}});
+ // FAQ rows fade-slide
+ gsap.from('.faq details',{x:60,opacity:0,stagger:.1,duration:.7,ease:'power2.out',
+ scrollTrigger:{trigger:'.faq',start:'top 82%'}});
+ // Marquee speeds up with scroll velocity
+ const track=document.querySelector('.marquee-track');
+ if(track){let base=26;ScrollTrigger.create({onUpdate:self=>{const v=Math.min(Math.abs(self.getVelocity())/220,4);track.style.animationDuration=(base/(1+v))+'s'}})}
+}
+
+
+// Animated thread canvas behind hero (subtle, human, not neon)
+(function(){const c=document.getElementById('thread');if(!c)return;const x=c.getContext('2d');let w,h,t=0,mx=.5,my=.5;
+function size(){w=c.width=c.offsetWidth*devicePixelRatio;h=c.height=c.offsetHeight*devicePixelRatio}size();addEventListener('resize',size);
+addEventListener('mousemove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight});
+(function draw(){t+=.008;x.clearRect(0,0,w,h);
+ for(let k=0;k<3;k++){x.beginPath();x.strokeStyle=`rgba(92,107,60,${.34-k*.09})`;x.lineWidth=1.4*devicePixelRatio;
+ for(let i=0;i<=90;i++){const px=i/90*w;const py=h*(.62+k*.09)+Math.sin(i*.16+t*2+k*1.7)*34*devicePixelRatio+(my-.5)*70*devicePixelRatio*Math.sin(i/90*Math.PI);i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}
+ // travelling dot on first thread
+ const i=(t*14)%90,px=i/90*w,py=h*.62+Math.sin(i*.16+t*2)*34*devicePixelRatio;
+ x.beginPath();x.fillStyle='#8a6d1f';x.arc(px,py,5*devicePixelRatio,0,7);x.fill();
+ requestAnimationFrame(draw)})();
+})();
+// Scramble effect on section tags when they enter
+(function(){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ·—';const io=new IntersectionObserver(es=>es.forEach(e=>{
+ if(!e.isIntersecting)return;const el=e.target,orig=el.textContent;let frame=0;
+ const iv=setInterval(()=>{frame++;el.textContent=orig.split('').map((ch,i)=>i<frame*1.6?ch:(ch===' '?' ':chars[Math.random()*chars.length|0])).join('');
+ if(frame*1.6>=orig.length){el.textContent=orig;clearInterval(iv)}},34);io.unobserve(el)}),{threshold:.6});
+ document.querySelectorAll('section.tag').forEach(el=>{el.classList.add('scramble');io.observe(el)})})();
+// Horizontal scroll for work cards (desktop, GSAP pinned)
+if(window.gsap&&window.ScrollTrigger&&innerWidth>900){
+ const cards=document.querySelector('.work.cards');
+ const dist=()=>cards.scrollWidth-innerWidth+120;
+ gsap.to(cards,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.work',start:'top top',end:()=>'+='+dist(),scrub:1,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
+}
+
+
+// Preloader counter
+(function(){let n=0;const el=document.getElementById('lpct'),loader=document.getElementById('loader');
+ const iv=setInterval(()=>{n+=Math.ceil(Math.random()*14);if(n>=100){n=100;clearInterval(iv);setTimeout(()=>loader.classList.add('done'),220)}el.textContent=n+'%'},70)})();
+// Smooth scrolling (Lenis) + GSAP sync
+if(window.Lenis){const lenis=new Lenis({duration:1.25,smoothWheel:true});
+ function raf(t){lenis.raf(t);requestAnimationFrame(raf)}requestAnimationFrame(raf);
+ if(window.ScrollTrigger)lenis.on('scroll',ScrollTrigger.update);}
+// Custom cursor with trailing ring
+(function(){const d=document.getElementById('cdot'),ring=document.getElementById('cring');let x=0,y=0,rx=0,ry=0;
+ addEventListener('mousemove',e=>{x=e.clientX;y=e.clientY;d.style.left=x+'px';d.style.top=y+'px'});
+ (function loop(){rx+=(x-rx)*.16;ry+=(y-ry)*.16;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop)})();
+ document.querySelectorAll('a,button,.card,.filters span,summary').forEach(el=>{
+ el.addEventListener('mouseenter',()=>ring.classList.add('big'));
+ el.addEventListener('mouseleave',()=>ring.classList.remove('big'));});})();
+// Service rows: floating preview follows mouse
+(function(){const prev=document.getElementById('svc-preview');
+ const data=[['Websites that rank','#39412c'],['Android, real screens','#20241d'],['AI replies in seconds','#5c6b3c'],['Google + AI answers','#8a6d1f']];
+ document.querySelectorAll('.row').forEach((row,i)=>{
+ row.addEventListener('mouseenter',()=>{prev.textContent=data[i][0];prev.style.background=data[i][1];prev.classList.add('show')});
+ row.addEventListener('mouseleave',()=>prev.classList.remove('show'));});
+ addEventListener('mousemove',e=>{prev.style.left=(e.clientX+26)+'px';prev.style.top=(e.clientY-100)+'px'});})();
+// Manifesto words light up as you scroll
+(function(){const p=document.getElementById('manifesto-text');if(!p)return;
+ p.innerHTML=p.innerHTML.replace(/([^<]+)(?=<|$)/g,m=>m.split(/(\s+)/).map(w=>w.trim()?`<span class="w">${w}</span>`:w).join(''));
+ p.querySelectorAll('.hl').forEach(h=>h.classList.add('w'));
+ const words=[...p.querySelectorAll('.w')];
+ function upd(){const r=p.getBoundingClientRect();const prog=Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(r.height+innerHeight*.35)));
+ words.forEach((w,i)=>w.classList.toggle('on',i/words.length<prog))}
+ addEventListener('scroll',upd,{passive:true});upd();})();
+
+
+// Scroll velocity skew: sections lean as you scroll fast, settle when you stop
+(function(){let last=scrollY,skew=0;const els=document.querySelectorAll('section h2,.row,.post');
+ els.forEach(e=>e.classList.add('skewable'));
+ (function loop(){const v=scrollY-last;last=scrollY;skew+=(Math.max(-4,Math.min(4,v*.06))-skew)*.12;
+ els.forEach(e=>e.style.transform=`skewY(${skew}deg)`);requestAnimationFrame(loop)})();})();
+// Phone chat: typing dots, then a new message appears, loop
+(function(){const box=document.getElementById('chat-typing');if(!box)return;
+ const msgs=['<b>WhatsApp AI:</b> Order confirm ho gaya, kal delivery hai.','<b>WhatsApp AI:</b> Price list bhej di hai, aur kuch chahiye?','<b>WhatsApp AI:</b> Appointment book kar di, reminder bhej doon ga.'];
+ let i=0;function cycle(){box.innerHTML='<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+ setTimeout(()=>{box.innerHTML=msgs[i%msgs.length];i++;setTimeout(cycle,3400)},1500)}
+ setTimeout(cycle,2200)})();
+// Footer giant name fills letter by letter on scroll into view
+if(window.gsap&&window.ScrollTrigger){
+ gsap.from('.footer-big',{y:90,opacity:0,letterSpacing:'0.35em',duration:1.2,ease:'power3.out',
+ scrollTrigger:{trigger:'.footer-big',start:'top 92%'}});
+ // Process steps stack like cards while scrolling
+ document.querySelectorAll('.step').forEach((s,i)=>{
+ gsap.to(s,{scale:1-i*.03,filter:'brightness('+(1-i*.07)+')',ease:'none',
+ scrollTrigger:{trigger:s,start:'top 30%',end:'bottom top',scrub:1}});});
+}
+
+
+// Live clock in the availability badge
+(function(){const el=document.getElementById('isb-clock');if(!el)return;
+ function tick(){el.textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' PKT'}
+ tick();setInterval(tick,1000)})();
+// Headline words bounce in a wave when hovered
+document.querySelectorAll('h1.word').forEach((w,i)=>{
+ w.addEventListener('mouseenter',()=>{
+ document.querySelectorAll('h1.word').forEach((o,j)=>{
+ o.animate([{transform:'translateY(0)'},{transform:`translateY(${-14+Math.abs(j-i)*3}px) rotate(${(j-i)*2}deg)`},{transform:'translateY(0)'}],
+ {duration:520,delay:Math.abs(j-i)*55,easing:'cubic-bezier(.2,1.4,.3,1)'})})})});
+// Click anywhere: small ochre/olive particle burst
+addEventListener('click',e=>{const cols=['#8a6d1f','#5c6b3c','#d9b45c','#20241d'];
+ for(let i=0;i<16;i++){const s=document.createElement('div');s.className='burst';
+ s.style.background=cols[i%4];s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';document.body.appendChild(s);
+ const a=Math.random()*Math.PI*2,d=55+Math.random()*95;
+ s.animate([{transform:'translate(0,0) rotate(0)',opacity:1},
+ {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+42}px) rotate(${Math.random()*540}deg)`,opacity:0}],
+ {duration:780+Math.random()*320,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove()}});
+// Background colour slowly morphs per section while scrolling
+(function(){const secs=[...document.querySelectorAll('main section')];
+ const cols=['#f7f3ea','#f3eee0','#20241d','#f7f3ea','#f1ead9','#f7f3ea','#efe8d8','#f7f3ea'];
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){
+ const i=secs.indexOf(e.target);document.body.style.backgroundColor=cols[i%cols.length]}}),{threshold:.35});
+ secs.forEach(s=>io.observe(s))})();
+// Back-to-top button
+(function(){const b=document.getElementById('totop');
+ addEventListener('scroll',()=>b.classList.toggle('show',scrollY>700),{passive:true});
+ b.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}))})();
+
+
+// Side dot navigation with active section tracking
+(function(){const secs=[...document.querySelectorAll('main section[id]')];const nav=document.getElementById('dots');
+ secs.forEach(s=>{const a=document.createElement('a');a.href='#'+s.id;a.title=s.id;nav.appendChild(a)});
+ const links=[...nav.children];
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){
+ links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}}),{threshold:.35});
+ secs.forEach(s=>io.observe(s))})();
+// Copy email + toast
+(function(){const el=document.getElementById('copy-email'),toast=document.getElementById('toast');if(!el)return;
+ el.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('hello@moaviaseo.com')}catch(e){}
+ toast.textContent='Email copied: hello@moaviaseo.com';toast.classList.add('show');
+ setTimeout(()=>toast.classList.remove('show'),2600)})})();
+// Form submit success animation (preview only)
+(function(){const form=document.querySelector('form');if(!form)return;
+ form.addEventListener('submit',e=>{e.preventDefault();const btn=form.querySelector('.btn');
+ btn.textContent='Sending…';btn.disabled=true;
+ setTimeout(()=>{btn.textContent='✓ Message Sent — reply within 24 hrs';btn.classList.add('sent');
+ const toast=document.getElementById('toast');toast.textContent='Shukriya! Message mil gaya.';
+ toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),3000)},1100)})})();
+// Marquee pauses on hover, drag to scrub
+(function(){const m=document.querySelector('.marquee'),t=document.querySelector('.marquee-track');if(!m)return;
+ m.addEventListener('mouseenter',()=>t.style.animationPlayState='paused');
+ m.addEventListener('mouseleave',()=>t.style.animationPlayState='running')})();
+
+
+// Rotating benefit words with flip animation
+(function(){const el=document.getElementById('rot-word');if(!el)return;
+ const words=['more customers.','more WhatsApp orders.','higher Google rankings.','cited by ChatGPT.','apps people keep.'];
+ let i=0;setInterval(()=>{el.animate([{transform:'translateY(0) rotateX(0)',opacity:1},
+ {transform:'translateY(-16px) rotateX(80deg)',opacity:0}],{duration:340,easing:'ease-in'}).onfinish=()=>{
+ i=(i+1)%words.length;el.textContent=words[i];
+ el.animate([{transform:'translateY(16px) rotateX(-80deg)',opacity:0},
+ {transform:'translateY(0) rotateX(0)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,1.4,.3,1)'})}},2600)})();
+// Card glare follows mouse
+document.querySelectorAll('.card').forEach(c=>{const g=document.createElement('div');g.className='glare';c.appendChild(g);
+ c.addEventListener('mousemove',e=>{const b=c.getBoundingClientRect();
+ c.style.setProperty('--gx',((e.clientX-b.left)/b.width*100)+'%');
+ c.style.setProperty('--gy',((e.clientY-b.top)/b.height*100)+'%')})});
+
+
+// FINAL PACK: button ripples
+document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',e=>{
+ const r=b.getBoundingClientRect(),s=document.createElement('span');s.className='ripple';
+ const d=Math.max(r.width,r.height);s.style.width=s.style.height=d+'px';
+ s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';
+ b.appendChild(s);setTimeout(()=>s.remove(),700)}));
+// Cursor sparkle trail (throttled)
+(function(){let last=0;addEventListener('mousemove',e=>{const now=performance.now();if(now-last<46)return;last=now;
+ const s=document.createElement('div');s.className='trail';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';
+ document.body.appendChild(s);
+ s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:.8},{transform:'translate(-50%,-190%) scale(.2)',opacity:0}],
+ {duration:720,easing:'ease-out'}).onfinish=()=>s.remove()})})();
+// Hero depth parallax: layers move at different speeds with mouse
+(function(){const hero=document.querySelector('.hero');if(!hero)return;
+ const layers=[[document.querySelector('.bigword'),14],[document.querySelector('.badge-rot'),26],
+ [document.querySelector('.cube-a'),38],[document.querySelector('.cube-b'),52],[document.querySelector('.stage'),10]];
+ hero.addEventListener('mousemove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
+ layers.forEach(([el,d])=>{if(el)el.style.translate=`${-x*d}px ${-y*d}px`})})})();
+// Nav click page-wipe transition
+document.querySelectorAll('.menu a[href^="#"],#dots a').forEach(a=>a.addEventListener('click',e=>{
+ const target=document.querySelector(a.getAttribute('href'));if(!target)return;e.preventDefault();
+ const wipe=document.getElementById('wipe');
+ wipe.animate([{transform:'scaleY(0)',transformOrigin:'bottom'},{transform:'scaleY(1)',transformOrigin:'bottom'}],
+ {duration:420,easing:'cubic-bezier(.8,0,.2,1)'}).onfinish=()=>{
+ target.scrollIntoView({behavior:'instant'});
+ wipe.animate([{transform:'scaleY(1)',transformOrigin:'top'},{transform:'scaleY(0)',transformOrigin:'top'}],
+ {duration:520,delay:180,easing:'cubic-bezier(.8,0,.2,1)',fill:'forwards'})}}));
+// Working AI assistant demo widget (labelled demo, keyword answers)
+(function(){const btn=document.getElementById('chat-btn'),panel=document.getElementById('chat-panel'),
+ log=document.getElementById('chat-log'),form=document.getElementById('chat-form'),input=document.getElementById('chat-input');
+ btn.addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))input.focus()});
+ function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+ function answer(q){q=q.toLowerCase();
+ if(q.includes('price')||q.includes('cost')||q.includes('qeemat'))return 'Price project dekh kar batayi jati hai — contact form bhar dein, 24 ghantay mein jawab mile ga. Website par prices nahi dikhayi jatin.';
+ if(q.includes('seo')||q.includes('rank')||q.includes('google'))return 'Moavia SEO, AEO aur GEO teeno karta hai — Google rankings, AI Overviews aur ChatGPT answers mein visibility, worldwide clients ke liye.';
+ if(q.includes('android')||q.includes('app'))return 'Android apps Kotlin mein banti hain, asal screens aur Play Store delivery ke saath. MealVerse case study work section mein dekhen.';
+ if(q.includes('chatbot')||q.includes('whatsapp')||q.includes('ai'))return 'WhatsApp AI chatbot aap ki asal prices aur policies se jawab deta hai, din raat, Roman Urdu aur English dono mein. Ye widget usi ka chhota demo hai.';
+ if(q.includes('web')||q.includes('website'))return 'Websites fast, mobile-first aur SEO/AEO/GEO ke saath banti hain — business aur e-commerce dono.';
+ if(q.includes('salam')||q.includes('hello')||q.includes('hi'))return 'Wa-Alaikum-Assalam! Batayen, website, app, chatbot ya SEO — kis mein madad karun?';
+ return 'Samajh gaya. Behtareen jawab ke liye contact form bhar dein — Moavia khud 24 ghantay mein reply kare ga. Ya poochen: website, Android, chatbot, SEO.'}
+ form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;
+ add(q,'user');input.value='';const t=add('…','bot');
+ setTimeout(()=>{t.textContent=answer(q);log.scrollTop=log.scrollHeight},850)})})();
+
+}
+function globe(){
+// Real 3D scene behind the phone: wireframe globe + orbiting ring + particles
+(function(){const cv=document.getElementById('gl');if(!cv||!window.THREE)return;
+ const renderer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
+ const scene=new THREE.Scene();
+ const cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.z=9;
+ const globe=new THREE.Mesh(new THREE.IcosahedronGeometry(2.35,2),
+ new THREE.MeshBasicMaterial({color:0x5c6b3c,wireframe:true,transparent:true,opacity:.5}));
+ const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15,1),
+ new THREE.MeshBasicMaterial({color:0x8a6d1f,wireframe:true,transparent:true,opacity:.85}));
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(3.25,.035,10,140),
+ new THREE.MeshBasicMaterial({color:0x8a6d1f,transparent:true,opacity:.8}));
+ ring.rotation.x=1.25;
+ const pts=[];for(let i=0;i<420;i++){const r=3.6+Math.random()*2.4,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
+ pts.push(r*Math.sin(ph)*Math.cos(th),r*Math.sin(ph)*Math.sin(th),r*Math.cos(ph))}
+ const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+ const stars=new THREE.Points(pg,new THREE.PointsMaterial({color:0x8a6d1f,size:.045,transparent:true,opacity:.75}));
+ const group=new THREE.Group();group.add(globe,core,ring,stars);group.position.x=.7;scene.add(group);
+ let mx=0,my=0,tx=0,ty=0;
+ addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+ function size(){const w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ size();addEventListener('resize',size);
+ (function anim(t){requestAnimationFrame(anim);const s=t*.001;
+ globe.rotation.y=s*.22;globe.rotation.x=s*.1;core.rotation.y=-s*.4;core.rotation.z=s*.25;
+ ring.rotation.z=s*.3;stars.rotation.y=s*.05;
+ tx+=(mx-tx)*.05;ty+=(my-ty)*.05;group.rotation.y=tx*.9;group.rotation.x=ty*.7;
+ group.position.y=Math.sin(s*1.1)*.22;
+ renderer.render(scene,cam)})(0);
+})();
+// Drag the phone to spin it in 3D, springs back on release
+(function(){const phone=document.querySelector('.phone');if(!phone)return;let down=false,sx=0,ry=-18;
+ phone.addEventListener('pointerdown',e=>{down=true;sx=e.clientX;phone.setPointerCapture(e.pointerId)});
+ phone.addEventListener('pointermove',e=>{if(!down)return;ry=-18+(e.clientX-sx)*.55;
+ phone.style.transform=`rotateY(${ry}deg) rotateX(4deg) scale(1.04)`});
+ const end=()=>{if(!down)return;down=false;phone.style.transition='transform.9s cubic-bezier(.2,1.6,.3,1)';
+ phone.style.transform='';setTimeout(()=>phone.style.transition='transform.35s ease-out',950)};
+ phone.addEventListener('pointerup',end);phone.addEventListener('pointercancel',end);})();
+
+
+
+}
+var tries=0;(function wait(){if(ready())start();else if(tries++<200)setTimeout(wait,50)})();
+})();

@@ -18,7 +18,7 @@ assert.ok(contact.includes('href="https://moaviaseo.com/contact/"'),'Contact can
 assert.ok(contact.includes('href="mailto:hello@moaviaseo.com'),'Email action must remain functional');
 assert.ok(contact.includes('href="https://wa.me/923234313869'),'WhatsApp must link to the owner-provided business number');
 assert.ok((contact.match(/href="\/#contact"/g)||[]).length>=2,'Structured project enquiry must link to existing real form');
-assert.ok(home.includes('id="contact"') && home.includes('<ContactSection'),'Homepage project form must still exist');
+assert.ok(home.includes('id="contact"') && home.includes('<PreviewContactForm'),'Homepage project form must still exist');
 for(const path of ['/web-development/','/ai-automations/','/android-development/','/privacy-policy/','/hire-me/']){
   assert.ok(contact.includes('href="'+path+'"'),'Missing useful Contact page route: '+path);
 }
@@ -27,7 +27,7 @@ for(const source of ['fiverr.com/moavia_seopro','upwork.com/freelancers']){
 }
 assert.ok(css.includes('@media(max-width:480px)'),'Narrow mobile layout is required');
 assert.ok(css.includes('prefers-reduced-motion:reduce'),'Reduced-motion rules are required');
-assert.ok(css.includes('html[data-theme="dark"]'),'Dark mode compatibility is required');
+assert.ok(!css.includes('data-theme="dark"'), 'Dark mode was removed in the remake');
 assert.ok(css.includes('body.contact-premium-page .contact-premium-hero'),'Hero must use a scoped high-contrast style');
 assert.ok(!contact.includes('guaranteed 24-hour response')&&!contact.includes('walk-in office available'),'Do not invent response SLA or physical office');
 assert.ok(hire.includes('SEO, Website &amp; Project Services'),'Retain the existing Hire Me page, independently');

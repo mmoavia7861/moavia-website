@@ -1,12 +1,4 @@
-/* Set theme before first paint to avoid a light-mode flash. */
-(() => {
-  'use strict';
-  const key = 'moaviaseo-theme';
-  let saved = null;
-  try { saved = window.localStorage.getItem(key); } catch { /* private browsing */ }
-  let systemDark = false;
-  try { systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch {}
-  const theme = saved === 'dark' || saved === 'light' ? saved : (systemDark ? 'dark' : 'light');
-  document.documentElement.setAttribute('data-theme', theme);
-  document.documentElement.style.colorScheme = theme;
-})();
+/* Single light theme by design (remake 2026-12-16): no dark-mode option.
+   Clear any legacy saved preference so returning visitors get the new theme. */
+(function(){try{localStorage.removeItem('theme');localStorage.removeItem('moavia-theme');}catch(e){}
+document.documentElement.removeAttribute('data-theme');})();

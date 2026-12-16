@@ -7,7 +7,7 @@ export function contactHero() {
     '<div class="contact-premium-grid" aria-hidden="true"></div>',
     '<div class="wrap contact-premium-hero-grid">',
     '<div class="contact-premium-copy">',
-    '<span class="contact-premium-eyebrow"><i aria-hidden="true"></i>LET’S CONNECT · ISLAMABAD, PAKISTAN</span>',
+    '<span class="contact-premium-eyebrow"><i aria-hidden="true"></i>LET’S CONNECT · WORLDWIDE</span>',
     '<h1 id="contact-premium-heading">Let’s build something <em>worth sharing.</em></h1>',
     '<p class="contact-premium-lead">Have a website, e-commerce, SEO or automation idea? Tell me what you want to achieve and we can explore a practical next step.</p>',
     '<div class="contact-premium-actions">',

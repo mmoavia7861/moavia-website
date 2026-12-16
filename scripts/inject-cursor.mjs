@@ -3,10 +3,10 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = join(process.cwd(), 'dist');
-for (const asset of ['cursor-effect.js', 'cursor-effect.css', 'theme-init.js', 'theme-switcher.js', 'theme.css', 'portfolio-premium.css']) {
+for (const asset of ['cursor-effect.js', 'cursor-effect.css', 'theme-init.js', 'theme-switcher.js', 'theme.css', 'portfolio-premium.css', 'preview-home.css', 'preview-home.js', 'preview-pack.css', 'preview-pack.js']) {
   if (!existsSync(join(root, asset))) throw new Error('Missing shared public asset: ' + asset);
 }
-const snippet = '<script src="/theme-init.js"></script><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/portfolio-premium.css"><link rel="stylesheet" href="/cursor-effect.css"><script src="/cursor-effect.js" defer></script><script src="/theme-switcher.js" defer></script>';
+const snippet = '<script src="/theme-init.js"></script><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/portfolio-premium.css"><link rel="stylesheet" href="/cursor-effect.css"><link rel="stylesheet" href="/preview-pack.css"><script src="/cursor-effect.js" defer></script><script src="/theme-switcher.js" defer></script><script src="/preview-pack.js" defer></script>';
 const analyticsSnippet = '<script src="/analytics-consent.js" defer></script>';
 let count = 0;
 function visit(folder) {
@@ -15,7 +15,7 @@ function visit(folder) {
     if (entry.isDirectory()) { visit(path); continue; }
     if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
     // The private administrator route is intentionally excluded from optional
-    // visitor analytics, theme controls and cursor decorations.
+    // visitor analytics and decorative animation scripts.
     if (path === join(root, 'admin', 'index.html')) continue;
     let html = readFileSync(path, 'utf8');
     if (!/<head(?:\s[^>]*)?>/i.test(html) || !/<\/head>/i.test(html)) throw new Error('Missing head element in ' + path);
@@ -24,7 +24,9 @@ function visit(folder) {
     if (!html.includes('analytics-consent.js')) {
       html = html.replace(/<head(?:\s[^>]*)?>/i, head => head + analyticsSnippet);
     }
-    if (!(html.includes('theme-init.js') && html.includes('theme-switcher.js'))) {
+    // Homepage already carries the preview-exact pack from index.html.
+    const isHomepage = path === join(root, 'index.html');
+    if (!isHomepage && !(html.includes('theme-init.js') && html.includes('theme-switcher.js'))) {
       html = html.replace('</head>', snippet + '</head>');
       count++;
     }
@@ -33,4 +35,4 @@ function visit(folder) {
 }
 visit(root);
 if (count < 20) throw new Error('Cursor injection expected at least 20 site HTML pages; found ' + count);
-console.log('Applied cursor halo and sitewide Light/Dark theme to ' + count + ' HTML pages.');
+console.log('Applied preview inner-page pack to ' + count + ' HTML pages (homepage carries preview-home pack).');

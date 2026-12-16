@@ -56,14 +56,14 @@ export const Hero: React.FC<HeroProps> = ({
                 Moavia SEO Pro — Founded by Moavia Hassan
               </span>
               <span className="text-xs text-[#65738B]">|</span>
-              <span className="text-xs font-semibold text-[#5265D8]">Islamabad, Pakistan</span>
+              <span className="text-xs font-semibold text-[#5265D8]">worldwide</span>
             </div>
 
             {/* Official Headlines */}
             <div className="space-y-4">
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#18243A] leading-[1.1] tracking-tight">
                 SEO, AEO &amp; Website Development in{' '}
-                <span className="aurora-gradient-text">Islamabad.</span>
+                <span className="aurora-gradient-text">your city.</span>
               </h1>
               <h2 className="text-xl sm:text-2xl font-bold text-[#5265D8]">
                 Your Digital Growth Starts With Smarter Solutions.

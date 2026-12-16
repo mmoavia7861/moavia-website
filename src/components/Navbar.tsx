@@ -106,7 +106,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenAdmin, isAdmin
                 {[
                   ['/services/', 'All Services Overview'],
                   ['/services/seo/', 'Search Engine Optimization'],
-                  ['/services/local-seo-islamabad/', 'Local SEO Islamabad'],
+                  ['/services/local-seo/', 'Local SEO'],
                   ['/services/aeo-geo-optimization/', 'AEO & GEO Optimization'],
                   ['/services/ai-website-development/', 'AI Website Development'],
                   ['/services/wordpress-development/', 'WordPress & Web Development'],

@@ -21,11 +21,11 @@ const siteLinks = [
 const nav = '<nav aria-label="Main navigation">' + siteLinks.map(item => '<a href="' + item[0] + '">' + esc(item[1]) + '</a>').join('') + '</nav>';
 const style = '<style>'
   + '.portfolio-intro{max-width:780px}.portfolio-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin:26px 0}'
-  + '.portfolio-card{border:1px solid #dce3f2;background:white;padding:25px;border-radius:18px}'
-  + '.portfolio-card h2,.portfolio-card h3{margin:0 0 12px}.portfolio-card p{line-height:1.75;color:#52607a}'
-  + '.portfolio-card .label{font-size:12px;font-weight:800;color:#5265d8;text-transform:uppercase;letter-spacing:.06em}'
-  + '.portfolio-card a{font-weight:700}.portfolio-note{padding:17px 20px;border-left:4px solid #5265d8;background:#edf2ff;margin:26px 0;border-radius:8px}'
-  + '.portfolio-cta{display:inline-block;padding:13px 19px;border-radius:11px;background:#5265d8;color:white!important;text-decoration:none;font-weight:700}'
+  + '.portfolio-card{border:1px solid #DDD3BD;background:white;padding:25px;border-radius:18px}'
+  + '.portfolio-card h2,.portfolio-card h3{margin:0 0 12px}.portfolio-card p{line-height:1.75;color:#5A6055}'
+  + '.portfolio-card .label{font-size:12px;font-weight:800;color:#8A6D1F;text-transform:uppercase;letter-spacing:.06em}'
+  + '.portfolio-card a{font-weight:700}.portfolio-note{padding:17px 20px;border-left:4px solid #8A6D1F;background:#edf2ff;margin:26px 0;border-radius:8px}'
+  + '.portfolio-cta{display:inline-block;padding:13px 19px;border-radius:11px;background:#8A6D1F;color:white!important;text-decoration:none;font-weight:700}'
   + '.portfolio-cta:focus-visible,.portfolio-card a:focus-visible{outline:3px solid #10a58f;outline-offset:3px}'
   + '@media(max-width:700px){.portfolio-cards{grid-template-columns:1fr}}'
   + '</style>';
@@ -204,7 +204,7 @@ function buildPage({path, title, intro, body, index = true, scene = null, featur
       + (scene ? '</div><div class="craft3d-canvas craft3d-canvas--large" data-skill-scene="' + scene + '" role="img" aria-label="' + esc(sceneLabels[scene]) + '"></div></div>' : '')
       + '</div></div>')
     + '<div class="wrap">' + body + '<p><a class="portfolio-cta" href="/contact/">Discuss a project</a></p></div></main>'
-    + '<footer><div class="wrap"><div><strong>Moavia Hassan</strong><p>Student developer · Islamabad, Pakistan</p></div>'
+    + '<footer><div class="wrap"><div><strong>Moavia Hassan</strong><p>Web · Android · AI · SEO</p></div>'
     + '<div><a href="/web-development/">Web</a> · <a href="/android-development/">Android</a> · <a href="/ai-automations/">AI</a> · <a href="/certificates/">Certificates</a> · <a href="/projects/">Projects</a> · <a href="/privacy-policy/">Privacy</a> · <a href="/contact/">Contact</a></div></div></footer>'
     + '</body></html>\n';
   const dir = join(root, path.slice(1,-1));
@@ -279,6 +279,6 @@ let xml=readFileSync(sitemap,'utf8');
 for(const path of paths){
   if(xml.includes('<loc>'+origin+path+'</loc>'))throw Error('Duplicate sitemap route: '+path);
 }
-xml=xml.replace('</urlset>',paths.map(path=>'  <url><loc>'+origin+path+'</loc></url>').join('\n')+'\n</urlset>');
+xml=xml.replace('</urlset>',paths.map(path=>'  <url><loc>'+origin+path+'</loc><lastmod>2026-12-16</lastmod></url>').join('\n')+'\n</urlset>');
 writeFileSync(sitemap,xml,'utf8');
 console.log('Generated category pages: web, Android, AI automation, and a noindex certificate placeholder.');

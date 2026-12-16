@@ -1,0 +1,46 @@
+/* Remake animation pack — shared by homepage + static pages.
+   Performance budget: transform/opacity only, no layout thrash, all effects
+   disabled under prefers-reduced-motion, heavy work deferred/idle. */
+#rm-progress{position:fixed;top:0;left:0;height:3px;background:#8A6D1F;width:0;z-index:120}
+#rm-loader{position:fixed;inset:0;background:#20241D;color:#F7F3EA;z-index:220;display:grid;place-items:center;transition:transform .85s cubic-bezier(.8,0,.2,1)}
+#rm-loader.done{transform:translateY(-101%)}
+#rm-loader .rm-name{font-family:Georgia,serif;font-size:clamp(30px,6vw,46px)}
+#rm-loader .rm-name span{color:#D9B45C}
+#rm-loader .rm-pct{font-family:Georgia,serif;color:#C9CDBD;text-align:center;margin-top:10px}
+.rm-marquee{overflow:hidden;border-top:1px solid #DDD3BD;border-bottom:1px solid #DDD3BD;padding:15px 0;background:#EFE8D8}
+.rm-marquee-track{display:flex;gap:46px;width:max-content;animation:rm-marq 28s linear infinite;font-family:Georgia,serif;font-size:24px;white-space:nowrap;color:#20241D}
+.rm-marquee-track b{color:#8A6D1F;font-weight:500}
+@keyframes rm-marq{to{transform:translateX(-50%)}}
+.rm-marquee:hover .rm-marquee-track{animation-play-state:paused}
+.rm-reveal{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.rm-reveal.rm-in{opacity:1;transform:none}
+.rm-word{display:inline-block;opacity:0;transform:translateY(30px) rotate(2deg);animation:rm-wordin .75s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rm-wordin{to{opacity:1;transform:none}}
+.rm-tilt{will-change:transform;transition:transform .35s ease-out}
+.rm-ripple-host{position:relative;overflow:hidden}
+.rm-ripple{position:absolute;border-radius:50%;background:rgba(247,243,234,.55);transform:scale(0);animation:rm-rip .65s ease-out forwards;pointer-events:none}
+@keyframes rm-rip{to{transform:scale(4);opacity:0}}
+.rm-burst{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:180}
+.rm-trail{position:fixed;width:7px;height:7px;border-radius:50%;background:rgba(138,109,31,.6);pointer-events:none;z-index:160}
+#rm-totop{position:fixed;right:24px;bottom:24px;width:54px;height:54px;border-radius:50%;background:#20241D;color:#F7F3EA;border:0;font-size:21px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(18px);transition:.4s;z-index:110;box-shadow:0 16px 34px rgba(32,36,29,.35)}
+#rm-totop.show{opacity:1;pointer-events:auto;transform:none}
+#rm-chat{position:fixed;left:22px;bottom:22px;z-index:115}
+#rm-chat-btn{width:60px;height:60px;border-radius:50%;border:0;background:#20241D;color:#F7F3EA;font-size:26px;cursor:pointer;box-shadow:0 18px 38px rgba(32,36,29,.4);animation:rm-pulse 2.8s infinite}
+@keyframes rm-pulse{0%{box-shadow:0 0 0 0 rgba(92,107,60,.45)}70%{box-shadow:0 0 0 17px rgba(92,107,60,0)}100%{box-shadow:0 0 0 0 rgba(92,107,60,0)}}
+#rm-chat-panel{position:absolute;left:0;bottom:76px;width:330px;max-width:86vw;background:#FFFDF6;border:1px solid #DDD3BD;border-radius:18px;overflow:hidden;box-shadow:0 34px 70px rgba(32,36,29,.35);opacity:0;transform:translateY(22px) scale(.94);transform-origin:bottom left;pointer-events:none;transition:.45s cubic-bezier(.2,1.3,.3,1)}
+#rm-chat-panel.open{opacity:1;transform:none;pointer-events:auto}
+#rm-chat-panel header{background:#20241D;color:#F7F3EA;padding:15px 18px;font-family:Georgia,serif;font-size:18px}
+#rm-chat-panel header small{display:block;font-family:Arial,sans-serif;font-size:12px;color:#C9CDBD;margin-top:3px}
+#rm-chat-log{padding:15px;display:grid;gap:10px;max-height:290px;overflow:auto}
+.rm-msg{padding:11px 14px;border-radius:14px;line-height:1.45;font-size:14.5px;max-width:88%;animation:rm-msgin .45s cubic-bezier(.2,1.3,.3,1)}
+@keyframes rm-msgin{from{opacity:0;transform:translateY(13px) scale(.95)}to{opacity:1;transform:none}}
+.rm-msg.bot{background:#EFE8D8;border-bottom-left-radius:4px;color:#20241D}
+.rm-msg.user{background:#20241D;color:#F7F3EA;justify-self:end;border-bottom-right-radius:4px}
+#rm-chat-form{display:flex;border-top:1px solid #DDD3BD}
+#rm-chat-input{flex:1;border:0;padding:14px;background:#FFFDF6;min-width:0}
+#rm-chat-form button{border:0;background:#8A6D1F;color:#20241D;font-weight:700;padding:0 19px;cursor:pointer}
+@media (prefers-reduced-motion: reduce){
+  .rm-marquee-track,#rm-chat-btn{animation:none!important}
+  .rm-reveal,.rm-word{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}
+  #rm-loader{display:none!important}
+}
