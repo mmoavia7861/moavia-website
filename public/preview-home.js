@@ -16,7 +16,7 @@ function armReveal(){
  if('IntersectionObserver' in window){
   var io=new IntersectionObserver(function(es){es.forEach(function(e){
    if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},
-   {threshold:0,rootMargin:'0px 0px -8% 0px'});
+   {threshold:0,rootMargin:'0px 0px 12% 0px'});
   document.querySelectorAll('.reveal').forEach(function(e){io.observe(e)});
  }else{document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('in')})}
  revealInView();
@@ -99,31 +99,32 @@ if(window.gsap && window.ScrollTrigger){
   function ensure(force){
    if(!trigEl||tween.progress()>=1)return;
    var r=trigEl.getBoundingClientRect();
-   if(r.top<innerHeight&&r.bottom>0){if(force)tween.progress(1);else tween.play()}}
+   if(r.top<innerHeight*1.05&&r.bottom>0){if(force)tween.progress(1);else{tween.play();setTimeout(function(){if(tween.progress()<1)tween.progress(1)},700)}}}
   if(trigEl&&'IntersectionObserver' in window){
    var io2=new IntersectionObserver(function(es){es.forEach(function(e){
-    if(e.isIntersecting){ensure(false);io2.disconnect()}})},{threshold:0,rootMargin:'0px 0px -10% 0px'});
+    if(e.isIntersecting){ensure(false);io2.disconnect()}})},{threshold:0,rootMargin:'0px 0px 10% 0px'});
    io2.observe(trigEl)}
   addEventListener('hashchange',function(){setTimeout(function(){ensure(true)},700)});
   setTimeout(function(){ensure(true)},3500);
   return tween}
  // Section headings rise with clip
  document.querySelectorAll('section h2').forEach(h=>{
- scrollFrom(h,{y:60,opacity:0,duration:.9,ease:'power3.out'},h,'top 86%');
+ scrollFrom(h,{y:34,opacity:0,duration:.55,ease:'power3.out'},h,'top 94%');
  });
  // Service rows slide in one by one, slight 3D
- scrollFrom('.row',{x:-90,opacity:0,rotationY:8,stagger:.14,duration:.85,ease:'power3.out'},'.services','top 82%');
+ scrollFrom('.row',{x:-56,opacity:0,rotationY:5,stagger:.09,duration:.6,ease:'power3.out'},'.services','top 92%');
  // Work cards flip up in 3D stagger
- scrollFrom('.card',{y:90,opacity:0,rotationX:38,stagger:.13,duration:.9,ease:'power3.out'},'.cards','top 85%');
+ scrollFrom('.card',{y:54,opacity:0,rotationX:22,stagger:.08,duration:.6,ease:'power3.out'},'.cards','top 94%');
  // Process + blog cards pop with rotation
- scrollFrom('.step',{y:70,opacity:0,rotation:-3,stagger:.12,duration:.8,ease:'back.out(1.6)'},'.process','top 85%');
- scrollFrom('.post',{y:70,opacity:0,stagger:.13,duration:.8,ease:'power3.out'},'.blog','top 86%');
+ scrollFrom('.step',{y:70,opacity:0,rotation:-3,stagger:.12,duration:.8,ease:'back.out(1.6)'},'.process','top 92%');
+ scrollFrom('.post',{y:70,opacity:0,stagger:.13,duration:.8,ease:'power3.out'},'.blog','top 92%');
  // FAQ rows fade-slide
- scrollFrom('.faq details',{x:60,opacity:0,stagger:.1,duration:.7,ease:'power2.out'},'.faq','top 82%');
+ scrollFrom('.faq details',{x:60,opacity:0,stagger:.1,duration:.7,ease:'power2.out'},'.faq','top 92%');
  // About / why / contact blocks (reveal sections without group tweens)
- scrollFrom('.about-grid > *',{y:50,opacity:0,stagger:.12,duration:.8,ease:'power3.out'},'#about','top 85%');
- scrollFrom('.why table tr, .why .stack span',{y:24,opacity:0,stagger:.05,duration:.55,ease:'power2.out'},'.why','top 85%');
- scrollFrom('.contact > *',{y:50,opacity:0,stagger:.12,duration:.8,ease:'power3.out'},'#contact','top 85%');
+ scrollFrom('.about-grid > *',{y:50,opacity:0,stagger:.12,duration:.8,ease:'power3.out'},'#about','top 94%');
+ scrollFrom('.why table tr',{y:18,opacity:0,stagger:.05,duration:.45,ease:'power2.out'},'.why table','top 94%');
+ scrollFrom('.why .stack span',{y:18,opacity:0,stagger:.04,duration:.45,ease:'power2.out'},'.stack','top 96%');
+ scrollFrom('.contact > *',{y:50,opacity:0,stagger:.12,duration:.8,ease:'power3.out'},'#contact','top 92%');
  // Marquee speeds up with scroll velocity
  const track=document.querySelector('.marquee-track');
  if(track){let base=26,lastDur=26;ScrollTrigger.create({onUpdate:self=>{const v=Math.min(Math.abs(self.getVelocity())/220,4);const d=base/(1+v);if(Math.abs(d-lastDur)>.6){lastDur=d;track.style.animationDuration=d+'s'}}})}
@@ -155,7 +156,7 @@ document.addEventListener('visibilitychange',kick);kick();
 if(window.gsap&&window.ScrollTrigger&&innerWidth>900&&document.querySelector('.work .cards')){
  const cards=document.querySelector('.work .cards');
  const dist=()=>cards?cards.scrollWidth-innerWidth+120:0;
- gsap.to(cards,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.work',start:'top top',end:()=>'+='+dist(),scrub:1,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
+ gsap.to(cards,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.work',start:'top top',end:()=>'+='+Math.round(dist()*.45),scrub:.5,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
 }
 
 
@@ -184,7 +185,13 @@ if(window.Lenis){const lenis=new Lenis({lerp:.14,smoothWheel:true,syncTouch:fals
  let pvTick=false,pvx=0,pvy=0;addEventListener('mousemove',e=>{pvx=e.clientX;pvy=e.clientY;if(pvTick)return;pvTick=true;requestAnimationFrame(()=>{pvTick=false;prev.style.left='0';prev.style.top='0';prev.style.translate=(pvx+26)+'px '+(pvy-100)+'px'})},{passive:true});})();
 // Manifesto words light up as you scroll
 (function(){const p=document.getElementById('manifesto-text');if(!p)return;
- p.innerHTML=p.innerHTML.replace(/([^<]+)(?=<|$)/g,m=>m.split(/(\s+)/).map(w=>w.trim()?`<span class="w">${w}</span>`:w).join(''));
+ const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),textNodes=[];
+ while(walker.nextNode())textNodes.push(walker.currentNode);
+ textNodes.forEach(node=>{const frag=document.createDocumentFragment();
+  node.textContent.split(/(\s+)/).forEach(part=>{if(!part)return;
+   if(part.trim()){const sp=document.createElement('span');sp.className='w';sp.textContent=part;frag.appendChild(sp)}
+   else frag.appendChild(document.createTextNode(part))});
+  node.parentNode.replaceChild(frag,node)});
  p.querySelectorAll('.hl').forEach(h=>h.classList.add('w'));
  const words=[...p.querySelectorAll('.w')];
  let lastOn=-1,manTick=false;
@@ -197,9 +204,9 @@ if(window.Lenis){const lenis=new Lenis({lerp:.14,smoothWheel:true,syncTouch:fals
 
 
 // Scroll velocity skew: sections lean as you scroll fast, settle when you stop
-(function(){let last=scrollY,skew=0,skewRun=false;const els=document.querySelectorAll('section h2,.row,.post');
+(function(){let last=scrollY,skew=0,skewRun=false;const els=document.querySelectorAll('.row,.post');
  els.forEach(e=>e.classList.add('skewable'));
- function loop(){const v=scrollY-last;last=scrollY;skew+=(Math.max(-4,Math.min(4,v*.06))-skew)*.12;
+ function loop(){const v=scrollY-last;last=scrollY;skew+=(Math.max(-1.4,Math.min(1.4,v*.022))-skew)*.14;
   if(Math.abs(skew)<.02&&v===0){skew=0;els.forEach(e=>e.style.transform='');skewRun=false;return}
   els.forEach(e=>e.style.transform=`skewY(${skew.toFixed(3)}deg)`);requestAnimationFrame(loop)}
  addEventListener('scroll',()=>{if(!skewRun){skewRun=true;last=scrollY;requestAnimationFrame(loop)}},{passive:true});})();

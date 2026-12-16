@@ -271,7 +271,7 @@ export default function App() {
               <tr><td><b>Reply time</b></td><td>Days</td><td>Within 24 hours</td></tr>
             </tbody>
           </table>
-          <div className="tag" style={{ marginTop: 44 }}>Tools of the Trade</div>
+          <div className="tag" style={{ marginTop: 26 }}>Tools of the Trade</div>
           <div className="stack">
             {['React', 'Next.js', 'Kotlin', 'Jetpack Compose', 'Firebase', 'Cloudflare', 'WordPress', 'n8n', 'WhatsApp API', 'Google Search Console', 'Schema / JSON-LD', 'Three.js', 'GSAP'].map(tool => <span key={tool}>{tool}</span>)}
           </div>
