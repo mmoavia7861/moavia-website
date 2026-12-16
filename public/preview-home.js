@@ -5,7 +5,7 @@
 var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function load(src){return new Promise(function(res){var done=false;function fin(){if(!done){done=true;res()}}var s=document.createElement('script');s.src=src;s.onload=fin;s.onerror=fin;setTimeout(fin,1500);document.head.appendChild(s)})}
 function ready(){return document.querySelector('.hero')&&document.getElementById('loader')}
-function clearLoader(){var l=document.getElementById('loader');if(l){l.classList.add('done');setTimeout(function(){l.style.display='none'},1000)}}
+function clearLoader(){var l=document.getElementById('loader');if(l){l.classList.add('done');setTimeout(function(){l.style.display='none'},600)}}
 function revealInView(){
  document.querySelectorAll('.reveal:not(.in)').forEach(function(e){
   var r=e.getBoundingClientRect();
@@ -28,18 +28,19 @@ function start(){
  armReveal();
  // Preloader runs immediately, independent of CDN/animation code, with hard failsafe.
  (function(){var n=0,el=document.getElementById('lpct');
-  var iv=setInterval(function(){n+=Math.ceil(Math.random()*14);if(n>=100){n=100;clearInterval(iv);setTimeout(clearLoader,200)}if(el)el.textContent=n+'%'},70);
-  setTimeout(function(){clearInterval(iv);if(el)el.textContent='100%';clearLoader()},2500)})();
+  var iv=setInterval(function(){n+=16+Math.ceil(Math.random()*18);if(n>=100){n=100;clearInterval(iv);clearLoader()}if(el)el.textContent=n+'%'},40);
+  setTimeout(function(){clearInterval(iv);if(el)el.textContent='100%';clearLoader()},1200)})();
  if(reduced){var l=document.getElementById('loader');if(l)l.classList.add('done');
   document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('in')});return}
- Promise.all([
+ var idle0=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:800})}:function(f){setTimeout(f,250)};
+ idle0(function(){Promise.all([
   load('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js'),
   load('https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js')
  ]).then(function(){return load('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js')})
  .then(function(){ try{main()}catch(e){clearLoader();document.querySelectorAll('.reveal').forEach(function(x){x.classList.add('in')})}
    var idle=window.requestIdleCallback||function(f){setTimeout(f,600)};
    idle(function(){load('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js').then(globe)});
- });
+ });});
 }
 function main(){
 

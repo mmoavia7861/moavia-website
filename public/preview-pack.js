@@ -43,9 +43,9 @@
   } else {
     // Preloader counter (preview inner)
     (function () { var n = 0, pct = document.getElementById('lpct'), loader = document.getElementById('loader');
-      var iv = setInterval(function () { n += Math.ceil(Math.random() * 16);
-        if (n >= 100) { n = 100; clearInterval(iv); setTimeout(function () { loader.classList.add('done'); }, 200); }
-        pct.textContent = n + '%'; }, 65); })();
+      var iv = setInterval(function () { n += 16 + Math.ceil(Math.random() * 18);
+        if (n >= 100) { n = 100; clearInterval(iv); loader.classList.add('done'); }
+        pct.textContent = n + '%'; }, 40); })();
     function load(src) { return new Promise(function (res) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = res; document.head.appendChild(s); }); }
     var idle = window.requestIdleCallback || function (f) { setTimeout(f, 500); };
     idle(function () {
