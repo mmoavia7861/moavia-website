@@ -183,8 +183,8 @@ function buildPage({path, title, intro, body, index = true, scene = null, featur
     + '<meta property="og:type" content="website"><meta property="og:site_name" content="Moavia Hassan">'
     + '<meta property="og:title" content="' + esc(title) + '"><meta property="og:url" content="' + esc(url) + '">'
     + '<meta property="og:description" content="' + esc(description) + '">'
-    + '<meta property="og:image" content="' + origin + '/social-preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-    + '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="' + origin + '/social-preview.png">'
+    + '<meta property="og:image" content="' +origin+(scene==='web'?'/og-web.png':scene==='android'?'/og-android.png':scene==='ai'?'/og-ai.png':'/og-home.png')+'"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+    + '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="' +origin+(scene==='web'?'/og-web.png':scene==='android'?'/og-android.png':scene==='ai'?'/og-ai.png':'/og-home.png')+'">'
     + '<link rel="stylesheet" href="/seo/pages.css">'
     + (scene ? '<link rel="stylesheet" href="/skill-scenes.css"><script src="/skill-scenes.js" defer></script>' : '')
     + (scene === 'web' ? '<link rel="stylesheet" href="/web-showcase.css"><script src="/web-showcase.js" defer></script>' : '')

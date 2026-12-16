@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 const publicDir = join(process.cwd(), 'public');
 const site = 'https://moaviaseo.com';
-const logo = site + '/social-preview.png';
+const logo = site + '/og-home.png';
 const company = { '@type': 'Person', '@id': site + '/#person', name: 'Moavia Hassan',
   url: site + '/', logo, areaServed: 'Worldwide' };
 const clean = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -277,12 +277,12 @@ function renderPage(page) {
     + '<meta property="og:title" content="' + clean(page.title) + '">\n'
     + '<meta property="og:description" content="' + clean(page.description) + '">\n'
     + '<meta property="og:url" content="' + clean(url) + '">\n'
-    + '<meta property="og:image" content="' + clean(logo) + '">\n'
+    + '<meta property="og:image" content="' + clean(site + (page.kind==='guide'?'/og-guides.png':'/og-seo.png')) + '">\n'
     + '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">\n'
      + '<meta name="twitter:card" content="summary_large_image">\n'
     + '<meta name="twitter:title" content="' + clean(page.title) + '">\n'
     + '<meta name="twitter:description" content="' + clean(page.description) + '">\n'
-    + '<meta name="twitter:image" content="' + clean(logo) + '">\n'
+    + '<meta name="twitter:image" content="' + clean(site + (page.kind==='guide'?'/og-guides.png':'/og-seo.png')) + '">\n'
     + '<link rel="icon" type="image/png" href="/favicon.png">\n'
     + '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
     + '<link rel="manifest" href="/site.webmanifest">\n'
