@@ -116,7 +116,7 @@ writeFileSync(join(root,'projects/index.html'),index,'utf8');
 const paths=[directory];
 for(const w of websites){
  const path='/projects/'+w.id+'/',url=canonical(path),
- title=w.title+' | Portfolio | Moavia Hassan',
+ title=(w.id==='draliwellness'?'Dr. Ali Wellness E-commerce Project':w.title)+' | Moavia Hassan',
  desc=({'ranknova':'RankNova is a public SEO utilities demo with page audit, meta tag and structured-data tools. See the problem, my role, stack and source-visible results.','dark-agency':'A dark-theme one-page website concept for a digital marketing brand, built as a design prototype. See the brief, my role, stack and honest verification notes.','agency-multipage':'A multi-page static website concept exploring service-page information architecture. See the brief, my role, technology stack and source-visible outcomes here.','umm-e-aiman':'Umm-E-Aiman is a publicly linked portal prototype with institute and girls-hostel information flows. See the brief, my role, stack and verification notes.','toolscresta':'ToolsCresta is an online utilities platform with document, image and everyday productivity tools. See the brief, my role, stack and live project links here.','draliwellness':'Dr. Ali Hassan Health & Wellness is an e-commerce website with product-focused pages and a store experience. See the brief, role, stack and project links.','moavia-app':'Moavia SEO Pro Android starter in Kotlin and Jetpack Compose. Honest source-only prototype: see what the code includes, my role and verification notes here.','mealverse':'MealVerse is a Kotlin and Jetpack Compose food-ordering app codebase with customer and shopkeeper flows. See the brief, my role, stack and source links.'}[w.id]||w.description);
  const entity=w.kind==='android'
   ? {'@type':'SoftwareSourceCode',name:w.title,url,description:desc,codeRepository:w.repo,programmingLanguage:'Kotlin',
@@ -134,7 +134,7 @@ for(const w of websites){
  +'<section><h2>Results and verification</h2><p>'+esc(w.result)+'</p><p class="project-note">No client name, testimonial, revenue, traffic increase or ranking claim has been added without independent evidence or permission.</p></section></section>'
  +'<aside class="card project-side"><h2>Technology stack</h2>'+list(w.stack)
  +'<h2>Links</h2>'+(w.kind==='android' ? '<p>'+link(w.repo,'View Android source repository')+'</p><p>No live app or store download is offered.</p>' : '<p>'+link(w.url,'View live project')+'</p><p>'+link(w.repo,'View source repository')+'</p>')
- +'<p><a href="/projects/">All projects</a></p>'
+ +'<p><a href="/projects/">All projects</a> · <a href="/projects/toolscresta/">ToolsCresta</a> · <a href="/projects/mealverse/">MealVerse</a> · <a href="/projects/ranknova/">RankNova</a> · <a href="/projects/moavia-app/">Moavia SEO Pro app</a> · <a href="/projects/dark-agency/">Dark Agency</a> · <a href="/projects/agency-multipage/">Agency Multi-Page</a> · <a href="/projects/umm-e-aiman/">Umm-E-Aiman</a> · <a href="/projects/draliwellness/">Dr. Ali Wellness</a></p>'
  +'<p class="project-note">This is a public '+(w.kind==='android'?'Android source project':'portfolio demo')+', not proof of a paid engagement or verified user results.</p></aside></div></main>'
  +foot+'</body></html>\n';
  const d=join(root,'projects',w.id);mkdirSync(d,{recursive:true});
@@ -145,6 +145,6 @@ const sitemapPath=join(root,'sitemap.xml');
 let xml=readFileSync(sitemapPath,'utf8');
 if(!xml.includes('</urlset>'))throw Error('Sitemap root missing; run SEO generator before project generator.');
 for(const p of paths)if(xml.includes('<loc>'+canonical(p)+'</loc>'))throw Error('Duplicate sitemap entry: '+p);
-xml=xml.replace('</urlset>',paths.map(p=>'  <url><loc>'+canonical(p)+'</loc><lastmod>2026-12-16</lastmod></url>').join('\n')+'\n</urlset>');
+xml=xml.replace('</urlset>',paths.map(p=>'  <url><loc>'+canonical(p)+'</loc><lastmod>2026-12-17</lastmod></url>').join('\n')+'\n</urlset>');
 writeFileSync(sitemapPath,xml,'utf8');
 console.log('Generated '+paths.length+' canonical portfolio pages for '+websites.length+' verified web and Android repositories.');

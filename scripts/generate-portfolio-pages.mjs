@@ -13,6 +13,7 @@ const siteLinks = [
   ['/android-development/', 'Android'],
   ['/ai-automations/', 'AI Automation'],
   ['/projects/', 'Projects'],
+  ['/seo-services/', 'SEO'],
   ['/hire-me/', 'Services'],
   ['/about/', 'About'],
   ['/contact/', 'Contact']
@@ -168,9 +169,15 @@ function buildPage({path, title, intro, body, index = true, scene = null, featur
     ai: 'Animated three-dimensional AI processor surrounded by an automation workflow',
   };
   const url = origin + path;
-  const description = intro.length > 165 ? intro.slice(0, 160).trimEnd() + '…' : intro;
+  const metaMap={'/web-development/':'Hire a freelance web developer for fast, mobile-first websites and online stores built with React, WordPress and technical SEO. Start your project today.','/android-development/':'Hire a freelance Android app developer for native Kotlin and Jetpack Compose apps, from MVP to Google Play release, built directly by Moavia Hassan.','/ai-automations/':'AI automation services for small businesses: WhatsApp chatbots, lead routing, CRM updates and workflow automation with n8n and APIs, by Moavia Hassan.'};
+  const description = metaMap[path] || (intro.length > 165 ? intro.slice(0, 160).trimEnd() + '…' : intro);
+  const faqs={'web':[['How long does a website take?','A focused business website usually takes a few weeks depending on pages, content and integrations. Scope and timeline are agreed before work begins.'],['Will my website be SEO-ready?','Yes. Titles, meta descriptions, heading structure, internal links, schema and a sitemap are included so search engines can crawl and understand every page.']],
+  'android':[['Do you build native Android apps?','Yes, with Kotlin and Jetpack Compose, from MVP scope to a Google Play release build.'],['Can you add AI or chat features?','Yes, AI chat, notifications and API integrations can be scoped into the app where they genuinely help users.']],
+  'ai':[['What can AI automation do for my business?','WhatsApp chatbots can answer common questions, qualify leads and route enquiries, while workflow automation updates your CRM and sends follow-ups automatically.'],['Which tools do you use?','n8n, WhatsApp Business API and custom API integrations, chosen for reliability and cost rather than hype.']]}[scene]||[];
   const schema = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', name: title, description, url, author: { '@type': 'Person', name: 'Moavia Hassan', url: origin + '/about/' } },
+    ...(scene?[{'@type':'Service',name:title.replace(' | Moavia Hassan',''),description,url,areaServed:'Worldwide',provider:{'@type':'Person',name:'Moavia Hassan',url:origin+'/about/'}},
+    {'@type':'FAQPage',mainEntity:faqs.map(f=>({'@type':'Question',name:f[0],acceptedAnswer:{'@type':'Answer',text:f[1]}}))}]:[]),
     { '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: origin + '/' },
       { '@type': 'ListItem', position: 2, name: title.replace(' | Moavia Hassan', ''), item: url }
@@ -202,9 +209,9 @@ function buildPage({path, title, intro, body, index = true, scene = null, featur
       + '<h1>' + esc(title.replace(' | Moavia Hassan','')) + '</h1><p class="portfolio-intro">' + esc(intro) + '</p>'
       + (scene ? '</div><div class="craft3d-canvas craft3d-canvas--large" data-skill-scene="' + scene + '" role="img" aria-label="' + esc(sceneLabels[scene]) + '"></div></div>' : '')
       + '</div></div>')
-    + '<div class="wrap">' + body + '<p><a class="portfolio-cta" href="/contact/">Discuss a project</a></p></div></main>'
+    + '<div class="wrap">' + body + (faqs.length?'<section><h2>Frequently asked questions</h2>'+faqs.map(f=>'<h3>'+esc(f[0])+'</h3><p>'+esc(f[1])+'</p>').join('')+'<p>Related: <a href="/seo-services/">SEO services</a> · <a href="/projects/">Projects</a> · <a href="/blog/">Blog</a></p></section>':'') + '<p><a class="portfolio-cta" href="/contact/">Discuss a project</a></p></div></main>'
     + '<footer><div class="wrap"><div><strong>Moavia Hassan</strong><p>Web · Android · AI · SEO</p></div>'
-    + '<div><a href="/web-development/">Web</a> · <a href="/android-development/">Android</a> · <a href="/ai-automations/">AI</a> · <a href="/projects/">Projects</a> · <a href="/privacy-policy/">Privacy</a> · <a href="/contact/">Contact</a></div></div></footer>'
+    + '<div><a href="/web-development/">Web</a> · <a href="/android-development/">Android</a> · <a href="/ai-automations/">AI</a> · <a href="/seo-services/">SEO</a> · <a href="/projects/">Projects</a> · <a href="/privacy-policy/">Privacy</a> · <a href="/contact/">Contact</a></div></div></footer>'
     + '</body></html>\n';
   const dir = join(root, path.slice(1,-1));
   mkdirSync(dir, { recursive: true });
@@ -233,7 +240,7 @@ if (!featuredWebProject || webProjects.length !== 5) throw Error('Expected five 
 const paths = [];
 paths.push(buildPage({
   path: '/web-development/',
-  title: 'Web & E-commerce Development | Moavia Hassan',
+  title: 'Freelance Web Developer | Moavia Hassan',
   scene: 'web',
   featured: featuredWebProject,
   intro: 'Explore real public website front pages, from responsive agency designs to online utilities and e-commerce work. Select any screenshot to open the actual live website.',
@@ -249,14 +256,14 @@ paths.push(buildPage({
 }));
 paths.push(buildPage({
   path: '/android-development/',
-  title: 'Android App Development | Moavia Hassan',
+  title: 'Freelance Android App Developer | Moavia Hassan',
   scene: 'android',
   intro: 'Explore two Android portfolio projects: a supplied Moavia SEO Pro mobile interface preview and MealVerse, a separate Kotlin and Jetpack Compose food-ordering application source project.',
   body: androidBody + mealverseBody
 }));
 paths.push(buildPage({
   path: '/ai-automations/',
-  title: 'AI Automations & Integration Projects | Moavia Hassan',
+  title: 'AI Automation Consultant | Moavia Hassan',
   scene: 'ai',
   intro: 'Explore source-backed AI assistants and workflow integration examples across web and Android projects, plus a clearly labeled automation design exercise.',
   body: aiContent()
@@ -266,6 +273,6 @@ let xml=readFileSync(sitemap,'utf8');
 for(const path of paths){
   if(xml.includes('<loc>'+origin+path+'</loc>'))throw Error('Duplicate sitemap route: '+path);
 }
-xml=xml.replace('</urlset>',paths.map(path=>'  <url><loc>'+origin+path+'</loc><lastmod>2026-12-16</lastmod></url>').join('\n')+'\n</urlset>');
+xml=xml.replace('</urlset>',paths.map(path=>'  <url><loc>'+origin+path+'</loc><lastmod>2026-12-17</lastmod></url>').join('\n')+'\n</urlset>');
 writeFileSync(sitemap,xml,'utf8');
 console.log('Generated category pages: web, Android and AI automation.');
