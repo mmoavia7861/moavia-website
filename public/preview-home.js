@@ -125,6 +125,8 @@ document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('cl
  // Reset horizontal offset so filtered cards are never off-screen (pin or native).
  var cardsEl=document.querySelector('.work .cards');
  if(cardsEl){cardsEl.scrollLeft=0;cardsEl.style.transform=''}
+ if(window.__resetSkew)window.__resetSkew();
+ document.querySelectorAll('.work .card').forEach(function(c){c.style.transform=''})
  if(window.__workTween){window.__workTween.scrollTrigger.scroll(window.__workTween.scrollTrigger.start);window.__workTween.progress(0)}
  if(window.ScrollTrigger)setTimeout(function(){ScrollTrigger.refresh()},60);
 }));
@@ -152,19 +154,23 @@ if(window.gsap && window.ScrollTrigger){
  // anything already in view is forced to its end state — never stuck at 0.
  function scrollFrom(targets,vars,trigger,start){
   vars.scrollTrigger={trigger:trigger,start:start,once:true};
+  // Clear inline transform/opacity at end state so no entrance residue
+  // (e.g. card rotationX) can linger sheared at rest.
+  var userComplete=vars.onComplete;
+  vars.onComplete=function(){gsap.set(targets,{clearProps:'transform,opacity'});if(userComplete)userComplete()};
   var tween=gsap.from(targets,vars);
   var trigEl=typeof trigger==='string'?document.querySelector(trigger):trigger;
   function ensure(force){
    if(!trigEl||tween.progress()>=1)return;
    var r=trigEl.getBoundingClientRect();
-   if(r.top<innerHeight*1.05&&r.bottom>0){if(force)tween.progress(1);else{tween.play();setTimeout(function(){if(tween.progress()<1)tween.progress(1)},700)}}}
+   if(r.top<innerHeight*1.15&&r.bottom>0){if(force)tween.progress(1);else{tween.play();setTimeout(function(){if(tween.progress()<1)tween.progress(1)},450)}}}
   if(trigEl&&'IntersectionObserver' in window){
    var io2=new IntersectionObserver(function(es){es.forEach(function(e){
-    if(e.isIntersecting){ensure(false);io2.disconnect()}})},{threshold:0,rootMargin:'0px 0px 10% 0px'});
+    if(e.isIntersecting){ensure(false);io2.disconnect()}})},{threshold:0,rootMargin:'0px 0px 25% 0px'});
    io2.observe(trigEl)}
-  addEventListener('hashchange',function(){setTimeout(function(){ensure(true)},700)});
+  addEventListener('hashchange',function(){setTimeout(function(){ensure(true)},450)});
   setTimeout(function(){ensure(true)},3500);
-  var iv3=setInterval(function(){if(tween.progress()>=1){clearInterval(iv3);return}ensure(true)},600);
+  var iv3=setInterval(function(){if(tween.progress()>=1){clearInterval(iv3);return}ensure(true)},400);
   setTimeout(function(){clearInterval(iv3)},20000);
   return tween}
  // Section headings rise with clip
@@ -172,7 +178,7 @@ if(window.gsap && window.ScrollTrigger){
  scrollFrom(h,{y:34,opacity:0,duration:.55,ease:'power3.out'},h,'top 94%');
  });
  // Service rows slide in one by one, slight 3D
- scrollFrom('.row',{x:-56,opacity:0,rotationY:5,stagger:.09,duration:.6,ease:'power3.out'},'.services','top 92%');
+ scrollFrom('.row',{x:-56,opacity:0,rotationY:5,stagger:.07,duration:.5,ease:'power3.out'},'.services','top 98%');
  // Work cards flip up in 3D stagger
  scrollFrom('.card',{y:54,opacity:0,rotationX:22,stagger:.08,duration:.6,ease:'power3.out'},'.cards','top 94%');
  // Process + blog cards pop with rotation
@@ -263,13 +269,33 @@ if(window.Lenis){const lenis=new Lenis({lerp:.14,smoothWheel:true,syncTouch:fals
  addEventListener('scroll',()=>{if(manTick)return;manTick=true;requestAnimationFrame(()=>{manTick=false;upd()})},{passive:true});upd();})();
 
 
-// Scroll velocity skew (throttled, desktop fine-pointer only)
-if(matchMedia('(pointer:fine)').matches)(function(){let last=scrollY,skew=0,skewRun=false;const els=document.querySelectorAll('.row,.post');
+// Scroll velocity skew (throttled, desktop fine-pointer only).
+// Decay is time-based, not velocity-exact: once scrolling has been still
+// for >90ms the target is 0 and skew eases back every frame until it snaps
+// to exactly 0 and inline transforms are cleared. The loop only idle-stops
+// AFTER reaching 0 — Lenis sub-pixel glide (v never exactly 0) can no
+// longer leave elements sheared at rest.
+if(matchMedia('(pointer:fine)').matches)(function(){let last=scrollY,skew=0,skewRun=false,lastMove=0;
+ const els=document.querySelectorAll('.row,.post');
  els.forEach(e=>e.classList.add('skewable'));
- function loop(){const v=scrollY-last;last=scrollY;skew+=(Math.max(-1.4,Math.min(1.4,v*.022))-skew)*.14;
-  if(Math.abs(skew)<.02&&v===0){skew=0;els.forEach(e=>e.style.transform='');skewRun=false;return}
-  els.forEach(e=>e.style.transform=`skewY(${skew.toFixed(3)}deg)`);requestAnimationFrame(loop)}
- addEventListener('scroll',()=>{if(!skewRun){skewRun=true;last=scrollY;requestAnimationFrame(loop)}},{passive:true});})();
+ function clearSkew(){skew=0;els.forEach(e=>{if(e.style.transform.indexOf('skewY')>-1)e.style.transform=''});
+  document.querySelectorAll('.work .card').forEach(c=>{if(c.style.transform.indexOf('skewY')>-1)c.style.transform=''})}
+ window.__resetSkew=function(){clearSkew()};
+ function loop(){const now=performance.now(),v=scrollY-last;last=scrollY;
+  if(Math.abs(v)>.5)lastMove=now;
+  const idle=now-lastMove>90;
+  const target=idle?0:Math.max(-1.4,Math.min(1.4,v*.022));
+  skew+=(target-skew)*(idle?.2:.14);
+  if(idle&&Math.abs(skew)<.01){clearSkew();skewRun=false;return}
+  els.forEach(e=>e.style.transform=`skewY(${skew.toFixed(3)}deg)`);
+  requestAnimationFrame(loop)}
+ function kick(){lastMove=performance.now();if(!skewRun){skewRun=true;last=scrollY;requestAnimationFrame(loop)}}
+ addEventListener('scroll',kick,{passive:true});
+ addEventListener('scrollend',function(){lastMove=0;kick()},{passive:true});
+ addEventListener('resize',function(){clearSkew();last=scrollY},{passive:true});
+ addEventListener('blur',clearSkew);
+ document.addEventListener('visibilitychange',function(){if(document.hidden)clearSkew()});
+})();
 // Phone chat: typing dots, then a new message appears, loop
 (function(){const box=document.getElementById('chat-typing');if(!box)return;
  const msgs=['<b>WhatsApp AI:</b> Order confirm ho gaya, kal delivery hai.','<b>WhatsApp AI:</b> Price list bhej di hai, aur kuch chahiye?','<b>WhatsApp AI:</b> Appointment book kar di, reminder bhej doon ga.'];

@@ -151,12 +151,24 @@
         (function (s, a, d) { s.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 },
           { transform: 'translate(' + (Math.cos(a) * d) + 'px,' + (Math.sin(a) * d + 40) + 'px) rotate(' + (Math.random() * 540) + 'deg)', opacity: 0 }],
           { duration: 760 + Math.random() * 300, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = function () { s.remove(); }; })(s, a, d); } });
-    // Scroll velocity skew (preview inner)
-    (function () { var last = scrollY, skew = 0, skewRun = false, els = document.querySelectorAll('h2');
-      function loop() { var v = scrollY - last; last = scrollY; skew += (Math.max(-3.5, Math.min(3.5, v * .05)) - skew) * .12;
-        if (Math.abs(skew) < .02 && v === 0) { skew = 0; els.forEach(function (n) { n.style.transform = ''; }); skewRun = false; return; }
+    // Scroll velocity skew (preview inner) — time-based idle decay: target
+    // is 0 once scrolling is still >90ms; loop stops only after skew snaps
+    // to exactly 0 and transforms are cleared (never sheared at rest).
+    (function () { var last = scrollY, skew = 0, skewRun = false, lastMove = 0, els = document.querySelectorAll('h2');
+      function clearSkew() { skew = 0; els.forEach(function (n) { if (n.style.transform.indexOf('skewY') > -1) n.style.transform = ''; }); }
+      function loop() { var now = performance.now(), v = scrollY - last; last = scrollY;
+        if (Math.abs(v) > .5) lastMove = now;
+        var idle = now - lastMove > 90;
+        var target = idle ? 0 : Math.max(-3.5, Math.min(3.5, v * .05));
+        skew += (target - skew) * (idle ? .2 : .12);
+        if (idle && Math.abs(skew) < .01) { clearSkew(); skewRun = false; return; }
         els.forEach(function (n) { n.style.transform = 'skewY(' + skew.toFixed(3) + 'deg)'; }); requestAnimationFrame(loop); }
-      addEventListener('scroll', function () { if (!skewRun) { skewRun = true; last = scrollY; requestAnimationFrame(loop); } }, { passive: true }); })();
+      function kick() { lastMove = performance.now(); if (!skewRun) { skewRun = true; last = scrollY; requestAnimationFrame(loop); } }
+      addEventListener('scroll', kick, { passive: true });
+      addEventListener('scrollend', function () { lastMove = 0; kick(); }, { passive: true });
+      addEventListener('resize', function () { clearSkew(); last = scrollY; }, { passive: true });
+      addEventListener('blur', clearSkew);
+      document.addEventListener('visibilitychange', function () { if (document.hidden) clearSkew(); }); })();
   }
   // Back to top (preview inner)
   (function () { var b = document.getElementById('totop');
