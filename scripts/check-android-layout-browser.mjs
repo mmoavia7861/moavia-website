@@ -26,7 +26,7 @@ try {
       screenshotLink:document.querySelector('.androidcase-device-link')?.getAttribute('href'),
     };
   });
-  assert.ok(desktop.background?.includes('rgb(7, 21, 33)'),'Hero must remain dark after late stylesheets; got '+desktop.background);
+  assert.ok(desktop.background?.includes('rgb(29, 33, 15)'),'Hero must remain dark after late stylesheets; got '+desktop.background);
   assert.ok(desktop.titleColor==='rgb(255, 255, 255)','Hero title must stay white and readable; got '+desktop.titleColor);
   assert.ok(desktop.loaded && desktop.visible && desktop.stageVisible,'Real phone screenshot must render in front of a visible 3D stage');
   assert.equal(desktop.screenshotLink,'/android/moavia-seo-pro-ui.jpg');
