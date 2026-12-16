@@ -26,8 +26,56 @@ function armReveal(){
  addEventListener('hashchange',function(){setTimeout(revealInView,60);setTimeout(revealInView,600)});
  var n=0,iv=setInterval(function(){revealInView();if(++n>24)clearInterval(iv)},500);
 }
+
+// Unconditional visibility failsafe: any animated element sitting in view
+// at near-zero opacity for >700ms is forced visible, GSAP state aside.
+var __seenAt=new WeakMap();
+function forceVisibleInView(){
+ var sel='.stack span,.step,.post,.row,.card,.faq details,.about-grid > *,.why table tr,.contact > *,section h2,.reveal';
+ document.querySelectorAll(sel).forEach(function(e){
+  var r=e.getBoundingClientRect();
+  if(r.bottom<=0||r.top>=innerHeight){__seenAt.delete(e);return}
+  var op=parseFloat(getComputedStyle(e).opacity);
+  if(op>0.05){__seenAt.delete(e);return}
+  var now=Date.now();
+  if(!__seenAt.has(e)){__seenAt.set(e,now);return}
+  if(now-__seenAt.get(e)>700){
+   e.classList.add('in');
+   e.style.setProperty('opacity','1','important');
+   e.style.setProperty('transform','none','important');
+   e.style.setProperty('visibility','visible','important');
+  }});
+}
+// Manifesto split early (before CDN) + repair literal markup left by the
+// old regex splitter in cached JS.
+function splitManifesto(){
+ var p=document.getElementById('manifesto-text');if(!p)return;
+ if(p.textContent.indexOf('<span')>-1){
+  p.innerHTML=p.textContent.replace(/<span class="hl">([^<]*)<\/span>/g,'<span class="hl">$1</span>');
+ }
+ if(p.dataset.split)return;p.dataset.split='1';
+ var walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(function(node){
+  if(node.parentNode&&node.parentNode.classList&&node.parentNode.classList.contains('hl'))return;
+  var frag=document.createDocumentFragment();
+  node.textContent.split(/(\s+)/).forEach(function(part){
+   if(!part)return;
+   if(part.trim()){var sp=document.createElement('span');sp.className='w';sp.textContent=part;frag.appendChild(sp)}
+   else frag.appendChild(document.createTextNode(part))});
+  node.parentNode.replaceChild(frag,node)});
+ p.querySelectorAll('.hl').forEach(function(h){h.classList.add('w','on')});
+ var words=[].slice.call(p.querySelectorAll('.w'));
+ function upd(){var r=p.getBoundingClientRect();
+  var prog=Math.min(1,Math.max(0,(innerHeight*.9-r.top)/(r.height+innerHeight*.3)));
+  var on=Math.max(1,Math.floor(prog*words.length));
+  words.forEach(function(w,i){w.classList.toggle('on',i<on||w.classList.contains('hl'))})}
+ addEventListener('scroll',function(){requestAnimationFrame(upd)},{passive:true});upd();
+}
 function start(){
  armReveal();
+ splitManifesto();
+ setInterval(forceVisibleInView,350);
  // Preloader runs immediately, independent of CDN/animation code, with hard failsafe.
  (function(){var n=0,el=document.getElementById('lpct');
   var iv=setInterval(function(){n+=16+Math.ceil(Math.random()*18);if(n>=100){n=100;clearInterval(iv);clearLoader()}if(el)el.textContent=n+'%'},40);
@@ -106,6 +154,8 @@ if(window.gsap && window.ScrollTrigger){
    io2.observe(trigEl)}
   addEventListener('hashchange',function(){setTimeout(function(){ensure(true)},700)});
   setTimeout(function(){ensure(true)},3500);
+  var iv3=setInterval(function(){if(tween.progress()>=1){clearInterval(iv3);return}ensure(true)},600);
+  setTimeout(function(){clearInterval(iv3)},20000);
   return tween}
  // Section headings rise with clip
  document.querySelectorAll('section h2').forEach(h=>{
@@ -184,7 +234,7 @@ if(window.Lenis){const lenis=new Lenis({lerp:.14,smoothWheel:true,syncTouch:fals
  row.addEventListener('mouseleave',()=>prev.classList.remove('show'));});
  let pvTick=false,pvx=0,pvy=0;addEventListener('mousemove',e=>{pvx=e.clientX;pvy=e.clientY;if(pvTick)return;pvTick=true;requestAnimationFrame(()=>{pvTick=false;prev.style.left='0';prev.style.top='0';prev.style.translate=(pvx+26)+'px '+(pvy-100)+'px'})},{passive:true});})();
 // Manifesto words light up as you scroll
-(function(){const p=document.getElementById('manifesto-text');if(!p)return;
+(function(){const p=document.getElementById('manifesto-text');if(!p||p.dataset.split)return;
  const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),textNodes=[];
  while(walker.nextNode())textNodes.push(walker.currentNode);
  textNodes.forEach(node=>{const frag=document.createDocumentFragment();

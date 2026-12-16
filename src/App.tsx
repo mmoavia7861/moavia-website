@@ -250,7 +250,7 @@ export default function App() {
         </div></section>
 
         <section id="about" className="reveal"><div className="about-grid">
-          <div className="about-photo"><img src="/moavia-hassan-portrait.webp" alt="Moavia Hassan" width="280" height="280" loading="lazy" decoding="async" /></div>
+          <div className="about-photo"><img src="/moavia-hassan-portrait.webp" alt="Moavia Hassan" width="280" height="280" loading="eager" decoding="async" onError={(e)=>{const i=e.currentTarget;if(!i.dataset.fb){i.dataset.fb="1";i.src="/site-logo.png"}}} /></div>
           <div>
             <div className="tag">About</div>
             <h2>Assalam-o-Alaikum, <i>I am Moavia.</i></h2>

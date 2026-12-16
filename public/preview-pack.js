@@ -39,6 +39,18 @@
     requestAnimationFrame(function () { rvTick = false; revealInView(); }); }, { passive: true });
   addEventListener('hashchange', function () { setTimeout(revealInView, 60); setTimeout(revealInView, 600); });
   var rn = 0, riv = setInterval(function () { revealInView(); if (++rn > 24) clearInterval(riv); }, 500);
+  // Force-visible failsafe for GSAP-animated headings in view.
+  var seenAt = new WeakMap();
+  setInterval(function () { document.querySelectorAll('h2,.reveal').forEach(function (e) {
+    var r = e.getBoundingClientRect();
+    if (r.bottom <= 0 || r.top >= innerHeight) { seenAt.delete(e); return; }
+    if (parseFloat(getComputedStyle(e).opacity) > 0.05) { seenAt.delete(e); return; }
+    var now = Date.now();
+    if (!seenAt.has(e)) { seenAt.set(e, now); return; }
+    if (now - seenAt.get(e) > 700) { e.classList.add('in');
+      e.style.setProperty('opacity','1','important');
+      e.style.setProperty('transform','none','important'); }
+  }); }, 350);
   if (reduced) {
     document.getElementById('loader').classList.add('done');
     document.querySelectorAll('.reveal').forEach(function (n) { n.classList.add('in'); });
