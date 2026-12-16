@@ -12,7 +12,7 @@ import { isValidNewsletterEmail } from './utils/newsletter';
  * Homepage ported to match the approved preview exactly
  * (workspace/moaviaseo/remake/preview/index.html, approved 2026-12-16).
  * Layout, copy and animation hooks (.hero, .phone, .marquee, .row, .card,
- * .manifesto, #dots, #chat-widget …) mirror the preview; links, email and
+ * .manifesto, #dots …) mirror the preview; links, email and
  * the contact form are the real live ones (Firestore leads, CMS settings).
  * Styles: public/preview-home.css · Animations: public/preview-home.js
  */
@@ -350,14 +350,6 @@ export default function App() {
 
       <nav id="dots" aria-label="Page sections"></nav>
       <div id="toast">Email copied</div>
-      <div id="chat-widget">
-        <div id="chat-panel">
-          <header>Moavia AI Assistant<small>Demo — asal website par aap ke business ke jawab dega</small></header>
-          <div id="chat-log"><div className="msg bot">Assalam-o-Alaikum! Main Moavia ka AI assistant demo hoon. Website, Android app, AI chatbot ya SEO — kis baray mein poochna hai?</div></div>
-          <form id="chat-form"><input id="chat-input" placeholder="Apna sawal likhen…" autoComplete="off" aria-label="Ask the AI assistant demo" /><button type="submit">➤</button></form>
-        </div>
-        <button id="chat-btn" title="AI Assistant Demo">🤖</button>
-      </div>
       <div id="wipe">Moavia Hassan</div>
       <button id="totop" title="Back to top">↑</button>
     </div>

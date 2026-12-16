@@ -414,22 +414,6 @@ document.querySelectorAll('.menu a[href^="#"],#dots a').forEach(a=>a.addEventLis
  target.scrollIntoView({behavior:'instant'});
  wipe.animate([{transform:'scaleY(1)',transformOrigin:'top'},{transform:'scaleY(0)',transformOrigin:'top'}],
  {duration:520,delay:180,easing:'cubic-bezier(.8,0,.2,1)',fill:'forwards'})}}));
-// Working AI assistant demo widget (labelled demo, keyword answers)
-(function(){const btn=document.getElementById('chat-btn'),panel=document.getElementById('chat-panel'),
- log=document.getElementById('chat-log'),form=document.getElementById('chat-form'),input=document.getElementById('chat-input');
- btn.addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))input.focus()});
- function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
- function answer(q){q=q.toLowerCase();
- if(q.includes('price')||q.includes('cost')||q.includes('qeemat'))return 'Price project dekh kar batayi jati hai — contact form bhar dein, 24 ghantay mein jawab mile ga. Website par prices nahi dikhayi jatin.';
- if(q.includes('seo')||q.includes('rank')||q.includes('google'))return 'Moavia SEO, AEO aur GEO teeno karta hai — Google rankings, AI Overviews aur ChatGPT answers mein visibility, worldwide clients ke liye.';
- if(q.includes('android')||q.includes('app'))return 'Android apps Kotlin mein banti hain, asal screens aur Play Store delivery ke saath. MealVerse case study work section mein dekhen.';
- if(q.includes('chatbot')||q.includes('whatsapp')||q.includes('ai'))return 'WhatsApp AI chatbot aap ki asal prices aur policies se jawab deta hai, din raat, Roman Urdu aur English dono mein. Ye widget usi ka chhota demo hai.';
- if(q.includes('web')||q.includes('website'))return 'Websites fast, mobile-first aur SEO/AEO/GEO ke saath banti hain — business aur e-commerce dono.';
- if(q.includes('salam')||q.includes('hello')||q.includes('hi'))return 'Wa-Alaikum-Assalam! Batayen, website, app, chatbot ya SEO — kis mein madad karun?';
- return 'Samajh gaya. Behtareen jawab ke liye contact form bhar dein — Moavia khud 24 ghantay mein reply kare ga. Ya poochen: website, Android, chatbot, SEO.'}
- form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;
- add(q,'user');input.value='';const t=add('…','bot');
- setTimeout(()=>{t.textContent=answer(q);log.scrollTop=log.scrollHeight},850)})})();
 
 }
 function globe(){

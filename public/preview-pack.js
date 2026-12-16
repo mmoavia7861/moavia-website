@@ -1,7 +1,7 @@
 /* Preview inner-page animation pack — ported from approved preview inner pages
-   (2026-12-16). Creates the same loader/marquee/cursor/footer/chat elements the
+   (2026-12-16). Creates the same loader/marquee/cursor/footer elements the
    preview inner pages carry, lazy-loads GSAP/Lenis from the preview CDNs, and
-   honours prefers-reduced-motion. AI widget is a labelled Demo. */
+   honours prefers-reduced-motion. */
 (function () {
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
@@ -14,7 +14,6 @@
     '<div id="toast">Email copied</div>',
     '<div id="wipe">Moavia Hassan</div>',
     '<button id="totop" title="Back to top">↑</button>',
-    '<div id="chat-widget"><div id="chat-panel"><header>Moavia AI Assistant<small>Demo — asal website par aap ke business ke jawab dega</small></header><div id="chat-log"><div class="msg bot">Assalam-o-Alaikum! Main Moavia ka AI assistant demo hoon. Website, Android app, AI chatbot ya SEO — kis baray mein poochna hai?</div></div><form id="chat-form"><input id="chat-input" placeholder="Apna sawal likhen…" autocomplete="off"><button type="submit">➤</button></form></div><button id="chat-btn" title="AI Assistant Demo">🤖</button></div>'
   ];
   nodes.forEach(function (n) { var d = document.createElement('div'); d.innerHTML = n; while (d.firstElementChild) document.body.appendChild(d.firstElementChild); });
   var header = document.querySelector('header');
@@ -174,20 +173,4 @@
   (function () { var b = document.getElementById('totop');
     addEventListener('scroll', function () { b.classList.toggle('show', scrollY > 600); }, { passive: true });
     b.addEventListener('click', function () { scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); }); })();
-  // AI assistant demo widget (labelled demo, keyword answers — same as preview)
-  (function () { var btn = document.getElementById('chat-btn'), panel = document.getElementById('chat-panel'),
-      log = document.getElementById('chat-log'), form = document.getElementById('chat-form'), input = document.getElementById('chat-input');
-    btn.addEventListener('click', function () { panel.classList.toggle('open'); if (panel.classList.contains('open')) input.focus(); });
-    function add(text, who) { var d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
-    function answer(q) { q = q.toLowerCase();
-      if (q.includes('price') || q.includes('cost') || q.includes('qeemat')) return 'Price project dekh kar batayi jati hai — contact form bhar dein, 24 ghantay mein jawab mile ga. Website par prices nahi dikhayi jatin.';
-      if (q.includes('seo') || q.includes('rank') || q.includes('google')) return 'Moavia SEO, AEO aur GEO teeno karta hai — Google rankings, AI Overviews aur ChatGPT answers mein visibility, worldwide clients ke liye.';
-      if (q.includes('android') || q.includes('app')) return 'Android apps Kotlin mein banti hain, asal screens aur Play Store delivery ke saath. MealVerse case study work section mein dekhen.';
-      if (q.includes('chatbot') || q.includes('whatsapp') || q.includes('ai')) return 'WhatsApp AI chatbot aap ki asal prices aur policies se jawab deta hai, din raat, Roman Urdu aur English dono mein. Ye widget usi ka chhota demo hai.';
-      if (q.includes('web') || q.includes('website')) return 'Websites fast, mobile-first aur SEO/AEO/GEO ke saath banti hain — business aur e-commerce dono.';
-      if (q.includes('salam') || q.includes('hello') || q.includes('hi')) return 'Wa-Alaikum-Assalam! Batayen, website, app, chatbot ya SEO — kis mein madad karun?';
-      return 'Samajh gaya. Behtareen jawab ke liye contact form bhar dein — Moavia khud 24 ghantay mein reply kare ga. Ya poochen: website, Android, chatbot, SEO.'; }
-    form.addEventListener('submit', function (e) { e.preventDefault(); var q = input.value.trim(); if (!q) return;
-      add(q, 'user'); input.value = ''; var t = add('…', 'bot');
-      setTimeout(function () { t.textContent = answer(q); log.scrollTop = log.scrollHeight; }, 850); }); })();
 })();
