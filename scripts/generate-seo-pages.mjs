@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const publicDir = join(process.cwd(), 'public');
@@ -153,7 +153,7 @@ const pages = [
   {
     path: '/guides/seo-aeo-geo-explained/', kind: 'guide',
     name: 'SEO vs AEO vs GEO: What Is the Difference?',
-    title: 'SEO vs AEO vs GEO: Differences, Examples & Practical Checklist',
+    title: 'SEO vs AEO vs GEO Explained | Moavia Hassan',
     description: 'Plain-English guide to SEO, answer engine optimization (AEO) and generative engine optimization (GEO), including what actually helps Google and AI search.',
     lead: 'SEO, AEO and GEO are different labels for related ways of helping people discover and understand online information. They are not three separate ranking switches.',
     audience: 'Website owners and marketers deciding what work to prioritize for traditional and AI-assisted search.',
@@ -337,10 +337,10 @@ for (const route of retiredServicePaths) {
 
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n'
   + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-  + ['/', ...pages.map(p => p.path)].map(path => '  <url><loc>' + site + path + '</loc><lastmod>2026-12-16</lastmod></url>').join('\n')
+  + ['/', ...pages.map(p => p.path)].map(path => '  <url><loc>' + site + path + '</loc><lastmod>2026-12-17</lastmod></url>').join('\n')
   + '\n</urlset>\n';
 writeFileSync(join(publicDir, 'sitemap.xml'), sitemap, 'utf8');
-writeFileSync(join(publicDir, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: https://moaviaseo.com/sitemap.xml\n', 'utf8');
+writeFileSync(join(publicDir, 'robots.txt'), readFileSync(join(process.cwd(), 'robots.txt'), 'utf8'), 'utf8');
 writeFileSync(join(publicDir, '404.html'),
   '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
   + '<meta name="robots" content="noindex"><title>Page not found | Moavia Hassan</title>'

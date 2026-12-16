@@ -7,7 +7,7 @@ const routes=[
  '/blog/technical-seo-playbook-2026/','/blog/ai-generated-websites-human-engineering/',
  '/blog/mastering-meta-ads-capi-cro/','/blog/local-seo-google-maps-3pack/',
  '/blog/image-video-resolution-cro/','/blog/google-search-console-discovered-vs-indexed/',
- '/blog/seo-aeo-geo-small-business-guide/','/web-development/','/android-development/','/ai-automations/','/projects/','/projects/ranknova/','/projects/dark-agency/','/projects/agency-multipage/','/projects/umm-e-aiman/','/projects/moavia-app/','/projects/mealverse/','/projects/toolscresta/','/projects/draliwellness/','/hire-me/','/contact/',
+ '/blog/seo-aeo-geo-small-business-guide/','/web-development/','/android-development/','/ai-automations/','/projects/','/projects/ranknova/','/projects/dark-agency/','/projects/agency-multipage/','/projects/umm-e-aiman/','/projects/moavia-app/','/projects/mealverse/','/projects/toolscresta/','/projects/draliwellness/','/hire-me/','/seo-services/','/contact/',
 
 ];
 const read=path=>readFileSync(join(dist,path),'utf8');
@@ -48,7 +48,7 @@ check(social.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')),'social
 check(social.readUInt32BE(16)===1200&&social.readUInt32BE(20)===630,'social image not 1200x630');
 check(root.includes('<link rel="canonical" href="'+base+'/"'),'missing homepage canonical');
 check(root.includes('<h1>Websites, apps &amp; AI that bring customers.</h1>'),'wrong homepage fallback H1');
-check(root.includes('Moavia Hassan — Web Developer, Android Developer, AI Automation & SEO Expert'),'wrong site title');
+check(root.includes('Web, Android, AI & SEO Expert | Moavia Hassan'),'wrong site title');
 check(root.includes('https://moaviaseo.com/#person'),'person schema missing');
 check(root.includes('https://www.fiverr.com/moavia_seopro'),'Fiverr missing from homepage person schema');
 check(root.includes('https://www.upwork.com/freelancers/~01c3735023b2f296fa'),'Upwork missing from homepage person schema');

@@ -1,0 +1,31 @@
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+const dist = join(process.cwd(), 'dist');
+const xml = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
+const urls = [...xml.matchAll(/<loc>https:\/\/moaviaseo\.com([^<]*)<\/loc>/g)].map(m => m[1]);
+const fail = m => { throw new Error('SEO guard: ' + m); };
+if (urls.length < 29) fail('sitemap has ' + urls.length + ' URLs');
+const titles = new Set(), descs = new Set(), inbound = {};
+const pages = {};
+for (const u of urls) {
+  const file = u === '/' ? join(dist, 'index.html') : join(dist, u.slice(1), 'index.html');
+  if (!existsSync(file)) fail('sitemap URL missing file ' + u);
+  const s = readFileSync(file, 'utf8'); pages[u] = s;
+  const title = (s.match(/<title>(.*?)<\/title>/s) || [])[1] || '';
+  const desc = (s.match(/name="description" content="([^"]*)"/) || [])[1] || '';
+  if (!title || title.length > 62) fail(u + ' title length ' + title.length);
+  if (desc.length < 100 || desc.length > 165) fail(u + ' description length ' + desc.length);
+  if (titles.has(title)) fail('duplicate title ' + title); titles.add(title);
+  if (descs.has(desc)) fail('duplicate description ' + u); descs.add(desc);
+  if ((s.match(/<h1[\s>]/g) || []).length !== 1) fail(u + ' must have exactly one H1');
+  if (!s.includes('rel="canonical" href="https://moaviaseo.com' + u + '"')) fail(u + ' canonical');
+  if (!s.includes('property="og:image"')) fail(u + ' og:image');
+  if (!s.includes('application/ld+json')) fail(u + ' schema');
+  for (const banned of ['Islamabad', 'Pakistan', 'wa.me', 'Certificates']) if (s.includes(banned)) fail(u + ' contains ' + banned);
+  for (const href of new Set([...s.matchAll(/href="(\/[^"#?]*)"/g)].map(m => m[1]))) inbound[href] = (inbound[href] || 0) + 1;
+}
+for (const u of urls) if (u !== '/' && (inbound[u] || 0) < 2) fail(u + ' weak internal linking inbound=' + (inbound[u] || 0));
+for (const f of ['robots.txt', 'llms.txt']) if (!existsSync(join(dist, f))) fail('missing ' + f);
+if (!readFileSync(join(dist, 'robots.txt'), 'utf8').includes('GPTBot')) fail('robots AI crawler rules');
+if (!pages['/seo-services/']) fail('seo-services page missing from sitemap');
+console.log('PASS: SEO expert guard — ' + urls.length + ' sitemap URLs, titles/descriptions/H1/canonical/schema/internal links OK.');
