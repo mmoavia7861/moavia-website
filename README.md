@@ -2,9 +2,9 @@
 
 Personal website at **https://moaviaseo.com/** focused on web and e-commerce projects, Android development, AI automation, SEO utilities and verified credentials.
 
-**Portfolio sections:** [Web & E-commerce](https://moaviaseo.com/web-development/) · [Android](https://moaviaseo.com/android-development/) · [AI Automation](https://moaviaseo.com/ai-automations/) · [Certificates & Learning](https://moaviaseo.com/certificates/) · [All Projects](https://moaviaseo.com/projects/) · [Contact](https://moaviaseo.com/contact/).
+**Portfolio sections:** [Web & E-commerce](https://moaviaseo.com/web-development/) · [Android](https://moaviaseo.com/android-development/) · [AI Automation](https://moaviaseo.com/ai-automations/) · [All Projects](https://moaviaseo.com/projects/) · [Contact](https://moaviaseo.com/contact/).
 
-The site represents an individual developer's portfolio, **not a registered software house or an agency with an established team**. Website demos, an Android starter app and workflow experiments are labelled by their actual verification status. The certificates page is deliberately `noindex` until genuine credential evidence is provided.
+The site represents an individual developer's portfolio, **not a registered software house or an agency with an established team**. Website demos, an Android starter app and workflow experiments are labelled by their actual verification status.
 
 **Start here:** [All free SEO tools](https://moaviaseo.com/tools/) · [Projects](https://moaviaseo.com/projects/) · [About](https://moaviaseo.com/about/) · [Contact](https://moaviaseo.com/contact/)
 
@@ -43,7 +43,7 @@ The [project directory](https://moaviaseo.com/projects/) contains public GitHub-
 - Cloudflare Workers for the live site and backend-dependent optional features; GitHub Actions for deployments.
 - Firebase and selected external services for some optional site functions.
 - The `public/` directory contains the static tools, `robots.txt` and `sitemap.xml`; generators in `scripts/` update the production pages and sitemap during the build.
-- `scripts/generate-portfolio-pages.mjs` builds dedicated Web, Android, AI Automation and Certificates pages; the unverified certificates placeholder remains excluded from the sitemap.
+- `scripts/generate-portfolio-pages.mjs` builds dedicated Web, Android and AI Automation pages.
 
 Build locally using the repository's Bun lockfile:
 

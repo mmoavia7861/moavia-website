@@ -5,7 +5,7 @@ export const initialSiteSettings: SiteSettings = {
   founderName: 'Moavia Hassan',
   primaryEmail: 'moaviahassan124@gmail.com',
   secondaryEmail: 'moavia400@gmail.com',
-  whatsapp: '+923234313869',
+  whatsapp: '',
   location: 'worldwide',
   linkedinUrl: 'https://www.linkedin.com/in/moavia-hassan-seo/',
   facebookUrl: 'https://www.facebook.com/profile.php?id=61594226902693',

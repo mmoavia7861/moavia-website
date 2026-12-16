@@ -12,7 +12,6 @@ const siteLinks = [
   ['/web-development/', 'Web & E-commerce'],
   ['/android-development/', 'Android'],
   ['/ai-automations/', 'AI Automation'],
-  ['/certificates/', 'Certificates'],
   ['/projects/', 'Projects'],
   ['/hire-me/', 'Services'],
   ['/about/', 'About'],
@@ -205,7 +204,7 @@ function buildPage({path, title, intro, body, index = true, scene = null, featur
       + '</div></div>')
     + '<div class="wrap">' + body + '<p><a class="portfolio-cta" href="/contact/">Discuss a project</a></p></div></main>'
     + '<footer><div class="wrap"><div><strong>Moavia Hassan</strong><p>Web · Android · AI · SEO</p></div>'
-    + '<div><a href="/web-development/">Web</a> · <a href="/android-development/">Android</a> · <a href="/ai-automations/">AI</a> · <a href="/certificates/">Certificates</a> · <a href="/projects/">Projects</a> · <a href="/privacy-policy/">Privacy</a> · <a href="/contact/">Contact</a></div></div></footer>'
+    + '<div><a href="/web-development/">Web</a> · <a href="/android-development/">Android</a> · <a href="/ai-automations/">AI</a> · <a href="/projects/">Projects</a> · <a href="/privacy-policy/">Privacy</a> · <a href="/contact/">Contact</a></div></div></footer>'
     + '</body></html>\n';
   const dir = join(root, path.slice(1,-1));
   mkdirSync(dir, { recursive: true });
@@ -262,18 +261,6 @@ paths.push(buildPage({
   intro: 'Explore source-backed AI assistants and workflow integration examples across web and Android projects, plus a clearly labeled automation design exercise.',
   body: aiContent()
 }));
-buildPage({
-  path: '/certificates/',
-  title: 'Certificates & Learning | Moavia Hassan',
-  index: false,
-  intro: 'This section is reserved for verified certificates, professional learning and educational milestones. Individual credentials will appear only when their genuine supporting records are available.',
-  body: '<section><h2>Verified certificates</h2><p>No certificate files or verifiable credential links have been supplied for this portfolio update. Certificates will be added here with an issuer, award date and proof link or accessible image when available.</p></section>'
-    + '<section><h2>Current learning areas</h2><div class="portfolio-cards">'
-    + '<article class="portfolio-card"><h3>Web and full-stack development</h3><p>React, TypeScript, Node.js, application interfaces and deployment.</p></article>'
-    + '<article class="portfolio-card"><h3>AI agents and automation</h3><p>Tool use, agent workflows, APIs, evaluations and responsible integrations.</p></article>'
-    + '<article class="portfolio-card"><h3>Android and game development</h3><p>Kotlin/Compose learning and Godot-based game development planning.</p></article>'
-    + '</div><p class="portfolio-note">Learning interests are not presented as completed qualifications, awards or employment history.</p></section>'
-});
 const sitemap = join(root,'sitemap.xml');
 let xml=readFileSync(sitemap,'utf8');
 for(const path of paths){
@@ -281,4 +268,4 @@ for(const path of paths){
 }
 xml=xml.replace('</urlset>',paths.map(path=>'  <url><loc>'+origin+path+'</loc><lastmod>2026-12-16</lastmod></url>').join('\n')+'\n</urlset>');
 writeFileSync(sitemap,xml,'utf8');
-console.log('Generated category pages: web, Android, AI automation, and a noindex certificate placeholder.');
+console.log('Generated category pages: web, Android and AI automation.');

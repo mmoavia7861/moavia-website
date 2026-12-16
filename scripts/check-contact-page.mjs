@@ -16,7 +16,7 @@ assert.ok(contact.includes('id="contact-premium-heading"'),'Contact H1 should be
 assert.ok(contact.includes('"@type":"ContactPage"'),'ContactPage structured data should be preserved');
 assert.ok(contact.includes('href="https://moaviaseo.com/contact/"'),'Contact canonical should remain');
 assert.ok(contact.includes('href="mailto:hello@moaviaseo.com'),'Email action must remain functional');
-assert.ok(contact.includes('href="https://wa.me/923234313869'),'WhatsApp must link to the owner-provided business number');
+assert.ok(!/wa\.me|\+92|323 4313869/.test(contact),'Phone/WhatsApp number must stay removed from Contact');
 assert.ok((contact.match(/href="\/#contact"/g)||[]).length>=2,'Structured project enquiry must link to existing real form');
 assert.ok(home.includes('id="contact"') && home.includes('<PreviewContactForm'),'Homepage project form must still exist');
 for(const path of ['/web-development/','/ai-automations/','/android-development/','/privacy-policy/','/hire-me/']){

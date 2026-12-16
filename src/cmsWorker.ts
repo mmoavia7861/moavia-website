@@ -28,8 +28,14 @@ const esc = (v:unknown) => String(v ?? '').replace(/&/g,'&amp;')
   .replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const fields = (data:any):Record<string,any> =>
   data && typeof data==='object' && data.fields && typeof data.fields==='object' ? data.fields : {};
+// Retired public details (2026-12-16): stored CMS copy must never
+// reintroduce the phone/WhatsApp number or the Certificates page.
+const cleanPublic = (value:string):string => value
+  .replace(/https?:\/\/(?:www\.)?wa\.me\/\S+/gi,'/contact/')
+  .replace(/\+?92[\s-]?323[\s-]?4313869/g,'')
+  .replace(/\/certificates\/?/gi,'/about/');
 const str = (doc:any,key:string):string =>
-  typeof fields(doc)[key]?.stringValue === 'string' ? fields(doc)[key].stringValue : '';
+  typeof fields(doc)[key]?.stringValue === 'string' ? cleanPublic(fields(doc)[key].stringValue) : '';
 const published = (doc:any):boolean => fields(doc).published?.booleanValue === true;
 const slugOkay = (slug:string):boolean => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && slug.length<=60;
 const httpsLink = (url:string):string => /^https:\/\/[a-z0-9.-]+(?::443)?(?:[/?#][^\s]*)?$/i.test(url) ? url : '';
@@ -73,7 +79,7 @@ async function listDocuments(collection:CmsCollection):Promise<any[]|null> {
 
 const publicSettingFields = [
   'heroBadge','heroTitle','heroDescription','announcementEnabled','announcementText',
-  'ctaLabel','ctaHref','contactEmail','whatsapp','seoTitle','seoDescription',
+  'ctaLabel','ctaHref','contactEmail','seoTitle','seoDescription',
   'socialGithub','socialLinkedin','socialFiverr','socialUpwork',
   'updatedAt',
 ];
@@ -220,14 +226,8 @@ async function staticContactAndServices(request:Request,env:CmsEnvironment,inclu
   let html=await asset.text();
   if(settings.ok){
     const email=str(settings.data,'contactEmail');
-    const phone=str(settings.data,'whatsapp');
-    const digits=phone.replace(/\D/g,'');
     if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&email.length<=254){
       html=html.replaceAll('hello@moaviaseo.com',esc(email));
-    }
-    if(digits.length>=9&&digits.length<=15){
-      html=html.replaceAll('923234313869',digits);
-      html=html.replaceAll('+92 323 4313869',esc(phone));
     }
     const profiles=[
       ['socialGithub','https://github.com/mmoavia7861'],
@@ -257,7 +257,7 @@ async function dynamicSitemap(request:Request,env:CmsEnvironment):Promise<Respon
     if(!docs)continue;
     for(const doc of docs){
       const slug=str(doc,'slug');
-      if(!slugOkay(slug))continue;
+      if(!slugOkay(slug)||slug==='certificates')continue;
       const link=origin+routePath(route,slug);
       if(xml.includes('<loc>'+link+'</loc>'))continue;
       additions+='  <url><loc>'+esc(link)+'</loc></url>\n';

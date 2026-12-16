@@ -26,7 +26,7 @@ interface ContactSectionProps {
   whatsappNumber?: string;
 }
 
-export const ContactSection: React.FC<ContactSectionProps> = ({ initialService, contactEmail = 'hello@moaviaseo.com', whatsappNumber = '+92 323 4313869' }) => {
+export const ContactSection: React.FC<ContactSectionProps> = ({ initialService, contactEmail = 'hello@moaviaseo.com', whatsappNumber = '' }) => {
   const whatsappDigits = whatsappNumber.replace(/\D/g, '');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -137,7 +137,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService, 
                   <Phone className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-[#18243A]">Direct WhatsApp</h3>
+                  <h3 className="text-xs font-bold text-[#18243A]">Direct contact</h3>
                   <p className="text-sm font-extrabold text-[#08786F]">{whatsappNumber}</p>
                   <span className="text-[10px] text-[#65738B]">Response times vary; messages are reviewed directly</span>
                 </div>

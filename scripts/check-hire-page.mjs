@@ -31,7 +31,7 @@ assert.equal((hire.match(/data-portfolio-shot/g)||[]).length,2, 'Only two real p
 assert.ok(hire.includes('class="hire-premium-ui-board"'),'Hero should display a bounded original illustration');
 assert.ok(!hire.split('</section>')[0].includes('data-portfolio-shot'),'Hero must not embed a giant full-page screenshot');
 assert.ok(hire.includes('data-portfolio-fallback') && hire.includes('data-fallback-src'), 'Unavailable images must have alternative preview and readable fallback');
-for (const link of ['mailto:hello@moaviaseo.com','https://wa.me/923234313869','https://www.fiverr.com/moavia_seopro','https://www.upwork.com/freelancers/~01c3735023b2f296fa']) {
+for (const link of ['mailto:hello@moaviaseo.com','https://www.fiverr.com/moavia_seopro','https://www.upwork.com/freelancers/~01c3735023b2f296fa']) {
   assert.ok(hire.includes(link), 'Missing contact channel: '+link);
 }
 assert.ok(hire.includes('<details class="hire-premium-faq-item">'), 'FAQ must be native and keyboard accessible');

@@ -31,7 +31,7 @@ export const SITE_DEFAULTS: PublicSiteSettings = {
   ctaLabel: 'See Selected Work',
   ctaHref: '/projects/',
   contactEmail: 'hello@moaviaseo.com',
-  whatsapp: '+92 323 4313869',
+  whatsapp: '',
   seoTitle: 'Moavia Hassan — Web Developer, Android Developer, AI Automation & SEO Expert',
   seoDescription: 'Moavia Hassan builds websites, Android apps and AI automation, and ranks them with SEO, AEO and GEO. Working with clients worldwide; reply within 24 hours.',
   socialGithub: 'https://github.com/mmoavia7861',
@@ -88,9 +88,15 @@ export function mergeSiteSettings(incoming: Partial<PublicSiteSettings> | null |
     settings.seoDescription = SITE_DEFAULTS.seoDescription;
   }
   settings.updatedAt=typeof incoming.updatedAt==='string'?incoming.updatedAt:'';
+  // Phone/WhatsApp number retired from the public site (2026-12-16):
+  // never let stored CMS settings reintroduce it.
+  settings.whatsapp='';
+  if(/wa\.me|tel:/i.test(settings.ctaHref)){settings.ctaHref=SITE_DEFAULTS.ctaHref;settings.ctaLabel=SITE_DEFAULTS.ctaLabel;}
   // Remake rule (2026-12-16): no city/country names and no prices on the
   // public website, even if older CMS copy still contains them.
   const cleanPublic=(value:string)=>value
+    .replace(/https?:\/\/(?:www\.)?wa\.me\/\S+/gi,'/contact/')
+    .replace(/\+?92[\s-]?323[\s-]?4313869/g,'')
     .replace(/\bIslamabad\b/gi,'').replace(/\bPakistan\b/gi,'')
     .replace(/\$\s?\d[\d,]*(?:\.\d+)?(?:\s*[-–]\s*\$?\s?\d[\d,]*)?\+?/g,'')
     .replace(/\s{2,}/g,' ').replace(/\s+([,.;:])/g,'$1').trim();

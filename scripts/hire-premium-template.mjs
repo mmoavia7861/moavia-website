@@ -1,6 +1,6 @@
 /* Hire Me: truthful, self-contained service portfolio.
  * No fake metrics, client testimonials, inventory, pricing or guaranteed rankings.
- * Leads go to the existing homepage form, WhatsApp or email. */
+ * Leads go to the existing homepage form or email. */
 const shot = (id, url, title, eager=false) =>
   '<span class="hire-premium-shot">'
   +'<img data-portfolio-shot src="/project-captures/'+id+'.jpg"'
@@ -125,9 +125,8 @@ export function hireContent(){
   '<a class="hire-premium-last-outline" href="mailto:hello@moaviaseo.com?subject=Website%20or%20SEO%20project%20enquiry">Email directly →</a>',
   '</div></section>',
   '<section class="hire-premium-other-channels" aria-label="Other ways to connect">',
-  '<p>Prefer a platform or chat? <a href="https://www.fiverr.com/moavia_seopro" target="_blank" rel="noopener noreferrer">Fiverr profile ↗</a>',
+  '<p>Prefer a platform? <a href="https://www.fiverr.com/moavia_seopro" target="_blank" rel="noopener noreferrer">Fiverr profile ↗</a>',
   '<a href="https://www.upwork.com/freelancers/~01c3735023b2f296fa" target="_blank" rel="noopener noreferrer">Upwork profile ↗</a>',
-  '<a href="https://wa.me/923234313869?text=Hello%20Moavia%2C%20I%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>',
   '<a href="/contact/">Contact details →</a> <a href="/privacy-policy/">Privacy Policy →</a></p>',
   '</section>'
  ].join('');
