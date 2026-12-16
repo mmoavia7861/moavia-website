@@ -24,6 +24,17 @@
   Cache-Control: public, max-age=86400
   X-Content-Type-Options: nosniff
 
+/preview-home.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/preview-home.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/preview-pack.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/preview-pack.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/theme.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 /*
   Strict-Transport-Security: max-age=31536000
   Content-Security-Policy: object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
