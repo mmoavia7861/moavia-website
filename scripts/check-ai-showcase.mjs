@@ -36,7 +36,7 @@ assert.ok(page.includes('AI + LOGIC')&&page.includes('REVIEW')&&page.includes('O
 assert.ok(css.includes('body.aicase-page .aicase-hero')&&css.includes('max-width:100%'),'Responsive hero and image boundaries missing');
 assert.ok(css.includes('@media(max-width:640px)'),'Mobile CSS breakpoints missing');
 assert.ok(css.includes('prefers-reduced-motion:reduce'),'Motion accessibility must be preserved');
-assert.ok(css.includes('html[data-theme="dark"]'),'Sitewide user dark-mode must be honored');
+assert.ok(!css.includes('data-theme="dark"'), 'Dark mode was removed in the remake');
 assert.ok(!page.includes('100% success rate')&&!page.includes('10,000 happy clients'),'No unverifiable client or performance claims');
 assert.ok(generator.includes('Source code was inspected')||generator.includes('Integration code is verifiable'),'Source-status transparency required');
 console.log('PASS: AI automation hero, real code examples, source-backed links, conceptual workflow, mobile CSS and honest disclosures');

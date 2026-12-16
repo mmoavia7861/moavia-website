@@ -67,9 +67,7 @@ assert.ok(js.includes('pointer: fine') && js.includes('pointerleave'),'Parallax 
 assert.ok(js.includes('naturalWidth === 0') && js.includes('fallbackAttempted'),'Broken screenshots must try fallback then show text');
 assert.ok(css.includes('html body.portfolio-detail-page .hero.webcase-page-hero'),
   'Web hero colors must override later-loaded generic portfolio hero styles');
-assert.ok(homepage.includes('premium-real-preview-link'),'Homepage selected work should feature real web site captures');
-assert.ok(homepage.includes('premium-real-preview-fallback'),'Homepage preview failures must not be blank');
-assert.ok(homepage.includes("'/project-captures/' + originalProject.id"),'Featured project should use local real screenshot');
-assert.ok(homepage.includes("item.visual !== 'mobile'"),'Android starter must keep a truthful illustration rather than a fake screenshot');
+assert.ok(homepage.includes("href: '/projects/toolscresta/'") && homepage.includes("href: '/projects/draliwellness/'") && homepage.includes("href: '/projects/mealverse/'"),'Homepage preview work cards must link real case studies');
+assert.ok(homepage.includes('Honest prototype label') && homepage.includes('Android · Prototype'),'Homepage Android work must keep honest prototype labels, no fake screenshots');
 assert.ok(!/\.glb|\.gltf|WebGLRenderingContext/.test(code),'Avoid heavy assets for the decorative background');
 console.log('PASS: RankNova hidden from Web Development showcase; five real previews, directory cases and motion safety preserved');

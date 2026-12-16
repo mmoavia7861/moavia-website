@@ -30,10 +30,6 @@
 .project-app-explainer p{line-height:1.75;color:#34455f;max-width:56ch}
 .project-app-explainer a{font-weight:700;color:#344dba}
 @media(max-width:680px){.project-app-layout{grid-template-columns:1fr;padding:24px;gap:18px}.project-phone{height:280px;width:176px}.project-app-explainer{text-align:center}}
-html[data-theme="dark"] .project-android-preview{background:#192942}
-html[data-theme="dark"] .project-app-explainer :is(h3,p){color:#e2eafa}
-html[data-theme="dark"] .project-app-explainer a{color:#bdcbff}
-
 
 /* The project directory also shows real public homepage captures, not invented
    mockups. The Android source-only starter is deliberately labeled differently. */
@@ -76,13 +72,10 @@ html[data-theme="dark"] .project-app-explainer a{color:#bdcbff}
 .project-directory-device:before{content:'';position:absolute;top:3px;left:20px;width:19px;height:5px;border-radius:8px;background:#263957}
 .project-directory-device:after{content:'';position:absolute;left:16px;top:42px;width:20px;height:20px;
  background:#7489e4;box-shadow:0 0 0 8px #c6d4fc;border-radius:50%}
-html[data-theme="dark"] .project-directory-body h2 a{color:#e9f0ff}
-html[data-theme="dark"] .project-directory-body>p{color:#c3d1e7}
 @media(prefers-reduced-motion:reduce){
  .project-directory-image img{transition:none}
  .project-directory-preview:hover .project-directory-image img{transform:none}
 }
-
 
 /* 2026 portfolio directory refresh: restrained depth, authentic project captures. */
 .projects-directory{
@@ -172,16 +165,6 @@ html[data-theme="dark"] .project-directory-body>p{color:#c3d1e7}
   border:1px solid #e1e8f4;background:var(--theme-panel,#fff);border-radius:16px}
 .project-case-study-page:not(:has(.projects-directory)) .project-main>section h2{margin-top:0}
 .project-case-study-page:not(:has(.projects-directory)) .project-side{border-radius:18px}
-html[data-theme="dark"] .projects-directory{--proj-ink:#edf4ff;--proj-muted:#bdcce1;--proj-border:#334563;
-  background:linear-gradient(180deg,#0b1424,#101c2d)}
-html[data-theme="dark"] .projects-directory .project-card{background:#16243a!important;border-color:#344866}
-html[data-theme="dark"] .projects-directory .project-status{color:#b3e8c8}
-html[data-theme="dark"] .projects-directory .projects-card-labels .pill{background:#293a66;color:#d8e6ff}
-html[data-theme="dark"] .projects-directory .projects-stack span{background:#203149;color:#d4def3;border-color:#425576}
-html[data-theme="dark"] .projects-directory .project-card-actions>a:not(.action){color:#b7c9ff}
-html[data-theme="dark"] .projects-contact-cta{background:linear-gradient(115deg,#203251,#18433e);border-color:#3b586e}
-html[data-theme="dark"] .projects-contact-cta :is(h2,p){color:#f0f5ff}
-html[data-theme="dark"] .projects-directory .project-directory-body>p{color:#c3d1e7}
 @media(max-width:850px){
  .projects-hero-inner{grid-template-columns:1fr}
  .projects-hero-visual{position:absolute;right:-12%;top:7%;width:48%;min-height:280px;opacity:.22;pointer-events:none}

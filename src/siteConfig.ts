@@ -23,17 +23,17 @@ export interface PublicSiteSettings {
 }
 
 export const SITE_DEFAULTS: PublicSiteSettings = {
-  heroBadge: 'STUDENT DEVELOPER · ISLAMABAD, PAKISTAN',
-  heroTitle: 'Web, App, E-commerce & AI Automation Projects',
-  heroDescription: 'From responsive websites and e-commerce interfaces to AI integrations and Android prototypes, I turn ideas into useful digital projects. Explore my real public work and what I am learning next.',
+  heroBadge: 'WEB · ANDROID · AI AUTOMATION · SEO — WORLDWIDE',
+  heroTitle: 'Websites, apps & AI that bring customers.',
+  heroDescription: 'I am Moavia Hassan, a web developer, Android developer, AI automation builder and SEO expert working worldwide. I build the product and the visibility together — so your website, app and chatbot are found on Google, in AI answers, and by real customers.',
   announcementEnabled: false,
   announcementText: '',
-  ctaLabel: 'View My Projects',
+  ctaLabel: 'See Selected Work',
   ctaHref: '/projects/',
   contactEmail: 'hello@moaviaseo.com',
   whatsapp: '+92 323 4313869',
-  seoTitle: 'Moavia Hassan | Web, App, E-commerce & AI Projects',
-  seoDescription: 'Moavia Hassan’s personal developer portfolio: websites, e-commerce projects, Android starter projects, AI automation work, web development and technical SEO services.',
+  seoTitle: 'Moavia Hassan — Web Developer, Android Developer, AI Automation & SEO Expert',
+  seoDescription: 'Moavia Hassan builds websites, Android apps and AI automation, and ranks them with SEO, AEO and GEO. Working with clients worldwide; reply within 24 hours.',
   socialGithub: 'https://github.com/mmoavia7861',
   socialLinkedin: 'https://www.linkedin.com/in/moavia-hassan-seo/',
   socialFiverr: 'https://www.fiverr.com/moavia_seopro',
@@ -88,5 +88,19 @@ export function mergeSiteSettings(incoming: Partial<PublicSiteSettings> | null |
     settings.seoDescription = SITE_DEFAULTS.seoDescription;
   }
   settings.updatedAt=typeof incoming.updatedAt==='string'?incoming.updatedAt:'';
+  // Remake rule (2026-12-16): no city/country names and no prices on the
+  // public website, even if older CMS copy still contains them.
+  const cleanPublic=(value:string)=>value
+    .replace(/\bIslamabad\b/gi,'').replace(/\bPakistan\b/gi,'')
+    .replace(/\$\s?\d[\d,]*(?:\.\d+)?(?:\s*[-–]\s*\$?\s?\d[\d,]*)?\+?/g,'')
+    .replace(/\s{2,}/g,' ').replace(/\s+([,.;:])/g,'$1').trim();
+  for (const key of strFields) {
+    const v=settings[key];
+    if (typeof v==='string') (settings as unknown as Record<string,unknown>)[key]=cleanPublic(v);
+  }
+  if(!settings.heroTitle)settings.heroTitle=SITE_DEFAULTS.heroTitle;
+  if(!settings.heroDescription)settings.heroDescription=SITE_DEFAULTS.heroDescription;
+  if(!settings.seoTitle)settings.seoTitle=SITE_DEFAULTS.seoTitle;
+  if(!settings.seoDescription)settings.seoDescription=SITE_DEFAULTS.seoDescription;
   return settings;
 }

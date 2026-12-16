@@ -7,7 +7,7 @@ const posts = [
   {slug: 'technical-seo-playbook-2026', topic: 'Technical SEO', title: 'Technical SEO in 2026: A Practical Audit Checklist', excerpt: 'Check indexing, canonical URLs, page speed and schema with a realistic, repeatable audit.', published: '28 October 2026'},
   {slug: 'ai-generated-websites-human-engineering', topic: 'Web Development', title: 'AI-Assisted Websites: Why Human Review Still Matters', excerpt: 'Review AI-generated websites for speed, privacy, security and accessibility before launch.', published: '28 October 2026'},
   {slug: 'mastering-meta-ads-capi-cro', topic: 'Advertising Education', title: 'Meta Conversions API: A Practical Measurement Guide', excerpt: 'Independent educational notes on event deduplication, consent and measurement, not an ad-management offer.', published: '28 October 2026'},
-  {slug: 'local-seo-google-maps-3pack', topic: 'Local SEO', title: 'Local SEO in Islamabad: Google Maps and Business Eligibility', excerpt: 'Practical guidance for eligible businesses without guaranteed Maps ranking promises.', published: '28 October 2026'},
+  {slug: 'local-seo-google-maps-3pack', topic: 'Local SEO', title: 'Local SEO: Google Maps and Business Eligibility', excerpt: 'Practical guidance for eligible businesses without guaranteed Maps ranking promises.', published: '28 October 2026'},
   {slug: 'image-video-resolution-cro', topic: 'Creative Strategy', title: 'Marketing Images and Videos: Quality Without Slow Pages', excerpt: 'Use efficient visuals, accessible captions and realistic testing for better user experience.', published: '28 October 2026'}
 ];
 export const BlogSection: React.FC = () => (

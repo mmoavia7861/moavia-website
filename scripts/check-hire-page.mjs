@@ -18,7 +18,7 @@ assert.ok(hire.includes('href="https://moaviaseo.com/hire-me/"'), 'Canonical URL
 assert.ok(hire.includes('"@type":"WebPage"'), 'Existing structured data must be preserved');
 assert.ok(hire.includes('SEO, Website &amp; Project Services'), 'Public service descriptor must remain');
 assert.ok((hire.match(/href="\/#contact"/g)||[]).length >= 2, 'Multiple CTAs must open the existing project enquiry form');
-assert.ok(homepage.includes('id="contact"') && homepage.includes('<ContactSection'), 'The real homepage contact form must remain intact');
+assert.ok(homepage.includes('id="contact"') && homepage.includes('<PreviewContactForm'), 'The real homepage contact form must remain intact');
 for (const route of ['/web-development/','/ai-automations/','/android-development/','/contact/','/privacy-policy/']) {
   assert.ok(hire.includes('href="'+route+'"'), 'Missing service or information link: '+route);
 }
@@ -38,7 +38,7 @@ assert.ok(hire.includes('<details class="hire-premium-faq-item">'), 'FAQ must be
 assert.ok(hire.includes('scope') && hire.includes('pricing'), 'Hiring process should explain transparent scope and pricing');
 assert.ok(css.includes('@media(max-width:600px)'), 'Narrow mobile support required');
 assert.ok(css.includes('prefers-reduced-motion:reduce'), 'Reduced motion support required');
-assert.ok(css.includes('html[data-theme="dark"]'), 'Manual dark-mode support required');
+assert.ok(!css.includes('data-theme="dark"'), 'Dark mode was removed in the remake');
 assert.ok(css.includes('body.hire-premium-page .hire-premium-hero'), 'High-contrast hero style must be scoped to this route');
 assert.ok(css.includes('body.hire-premium-page .hire-premium-ui-board'), 'Illustration needs bounded 3D styling');
 assert.ok(css.includes('body.hire-premium-page .hire-premium-project-visual .hire-premium-shot img'), 'Project screenshots need containment rules');

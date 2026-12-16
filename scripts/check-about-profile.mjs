@@ -25,10 +25,10 @@ for(const host of ['github.com/mmoavia7861','linkedin.com/in/moavia-hassan-seo',
 }
 assert.ok(about.includes('"@type":"AboutPage"') && about.includes('"@type":"Person"'), 'Structured personal profile metadata is required');
 assert.ok(aboutCss.includes('@media(max-width:500px)') && aboutCss.includes('prefers-reduced-motion:reduce'), 'About should support small screens and reduced motion');
-assert.ok(aboutCss.includes('html[data-theme="dark"]'), 'About page dark mode must be supported');
-assert.ok(homeSrc.includes('premium-about-specialties') && homeSrc.includes('premium-about-panel'), 'Homepage About redesign is required');
+assert.ok(!aboutCss.includes('data-theme="dark"'), 'Dark mode was removed in the remake');
+assert.ok(homeSrc.includes('about-grid') && homeSrc.includes('about-photo'), 'Homepage preview About section is required');
 assert.ok(homeSrc.includes('href="/about/"') && homeSrc.includes('href="/projects/"'), 'Homepage About should link to bio and proof');
-assert.ok(homeCss.includes('premium-about-panel-proof'), 'Homepage About visual styles should be available');
+assert.ok(read('dist/preview-home.css').includes('.about-photo'), 'Homepage About visual styles should be available');
 assert.ok(trust.includes("p.path==='/about/'?aboutProfileContent()"), 'Only About should receive the custom editorial content');
 assert.ok(!about.includes('50+ happy clients') && !about.includes('10 years of experience'), 'Do not fabricate experience');
 console.log('PASS: redesigned About profile, source-backed work, accessibility, mobile and trust-page isolation');

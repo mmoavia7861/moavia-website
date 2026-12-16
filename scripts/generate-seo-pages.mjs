@@ -5,7 +5,7 @@ const publicDir = join(process.cwd(), 'public');
 const site = 'https://moaviaseo.com';
 const logo = site + '/social-preview.png';
 const company = { '@type': 'Person', '@id': site + '/#person', name: 'Moavia Hassan',
-  url: site + '/', logo, areaServed: [{ '@type': 'City', name: 'Islamabad' }, { '@type': 'Country', name: 'Pakistan' }] };
+  url: site + '/', logo, areaServed: 'Worldwide' };
 const clean = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const jsonLd = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
@@ -13,8 +13,8 @@ const pages = [
   {
     path: '/services/seo/', kind: 'service',
     name: 'Search Engine Optimization',
-    title: 'SEO Services in Islamabad | Technical & On-Page SEO | Moavia Hassan',
-    description: 'SEO services for businesses in Islamabad and across Pakistan: technical audits, search intent research, on-page content and transparent Search Console reporting.',
+    title: 'SEO, AEO & GEO Services | Technical & On-Page SEO | Moavia Hassan',
+    description: 'SEO services for businesses worldwide: technical audits, search intent research, on-page content and transparent Search Console reporting.',
     lead: 'Search engine optimization helps the right customers find a useful answer on your website. We start with the pages, technical barriers and search queries that matter to your business, rather than promising a guaranteed position.',
     audience: 'Businesses that need qualified organic enquiries, clearer service pages and measurable website visibility.',
     steps: [
@@ -28,15 +28,15 @@ const pages = [
       ['Can you guarantee first place on Google?', 'No. No agency can control Google rankings. We focus on useful content, technical accessibility and transparent measurement.'],
       ['Do I need separate pages for each service?', 'Usually yes when the services meet different search needs. Each page should explain its scope and help people choose, rather than repeating a city keyword on many near-identical pages.'],
     ],
-    related: ['/services/local-seo-islamabad/', '/services/aeo-geo-optimization/', '/guides/technical-seo-checklist/']
+    related: ['/services/local-seo/', '/services/aeo-geo-optimization/', '/guides/technical-seo-checklist/']
   },
   {
-    path: '/services/local-seo-islamabad/', kind: 'service',
-    name: 'Local SEO in Islamabad',
-    title: 'Local SEO in Islamabad & Rawalpindi | Google Business Profile Guidance',
-    description: 'Practical local SEO for eligible Islamabad and Rawalpindi businesses: business profile quality, accurate listings, location relevance and useful local pages.',
+    path: '/services/local-seo/', kind: 'service',
+    name: 'Local SEO in your city',
+    title: 'Local SEO | Google Business Profile Guidance',
+    description: 'Practical local SEO for eligible businesses: business profile quality, accurate listings, location relevance and useful local pages.',
     lead: 'Local search connects nearby customers with businesses that genuinely serve them. We focus on accurate business details, the quality of the website and Google Business Profile eligibility—not fabricated map-pack rankings.',
-    audience: 'Storefront and in-person service businesses operating in Islamabad or Rawalpindi, subject to Google Business Profile eligibility.',
+    audience: 'Storefront and in-person service businesses, subject to Google Business Profile eligibility.',
     steps: [
       ['Check real-world eligibility', 'Google Business Profiles generally require eligible in-person customer contact. Online-only agencies are not automatically eligible. Use your real operating address or service area; never list a virtual office as a staffed storefront.'],
       ['Improve business information', 'Keep the official business name, appropriate primary category, hours, phone, services and website consistent. Add truthful photographs and respond professionally to genuine reviews.'],
@@ -45,7 +45,7 @@ const pages = [
     deliverables: ['Local visibility and eligibility checklist', 'Business information consistency review', 'Business Profile category/content guidance', 'Location-relevant on-page recommendations', 'Tracking of actual enquiries'],
     faqs: [
       ['Is a Google Business Profile available to every online agency?', 'No. Google requires eligible in-person customer contact. Online-only businesses without an eligible location or in-person service model may not qualify.'],
-      ['Does adding an Islamabad keyword guarantee Maps visibility?', 'No. Relevance, distance, prominence and Google systems influence local results. Useful local content is one part of a wider approach.'],
+      ['Does adding a city keyword guarantee Maps visibility?', 'No. Relevance, distance, prominence and Google systems influence local results. Useful local content is one part of a wider approach.'],
       ['Should I buy or post fake Google reviews?', 'No. Reviews must reflect genuine customer experiences. Fake reviews damage trust and violate platform policies.'],
     ],
     related: ['/services/seo/', '/services/aeo-geo-optimization/', '/guides/seo-aeo-geo-explained/']
@@ -68,7 +68,7 @@ const pages = [
       ['Is llms.txt required to appear in Google AI Overviews?', 'No. Google does not require an llms.txt file, a special AI schema or a separate submission process for its AI search features.'],
       ['Can AI citations be guaranteed?', 'No. Search and AI engines choose sources dynamically. We improve clarity and discoverability without promising inclusion in a specific answer.'],
     ],
-    related: ['/services/seo/', '/guides/seo-aeo-geo-explained/', '/services/local-seo-islamabad/']
+    related: ['/services/seo/', '/guides/seo-aeo-geo-explained/', '/services/local-seo/']
   },
   {
     path: '/services/ai-website-development/', kind: 'service',
@@ -207,28 +207,28 @@ const pages = [
 const menu = [['/hire-me/', 'Hire Me'], ['/projects/', 'Projects']];
 const pagesByUrl = new Map(pages.map((page) => [page.path, page]));
 const style = `
-:root{color-scheme:light;font-family:Inter,"Segoe UI",Arial,sans-serif;color:#18243a;background:#f7f8fc}
-*{box-sizing:border-box}body{margin:0;line-height:1.65}a{color:#5265d8;text-underline-offset:3px}
-a:hover{text-decoration:underline}a:focus-visible{outline:3px solid #17a99a;outline-offset:4px}
-header{background:#fff;border-bottom:1px solid #e7eaf2}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.1rem 0}
-.wrap{width:min(1100px,calc(100% - 36px));margin:auto}.brand{display:flex;align-items:center;gap:.65rem;font-weight:800;color:#18243a;text-decoration:none}.brand img{height:42px;width:42px;border-radius:11px}
-nav{display:flex;gap:.8rem;flex-wrap:wrap}nav a{font-weight:600;font-size:.86rem;color:#18243a;text-decoration:none}
-.hero{background:linear-gradient(125deg,#eef2ff 0%,#f9f6ff 60%,#e7f8f4 100%);padding:3.8rem 0}
-.pill{display:inline-block;padding:.3rem .8rem;background:#e8e6ff;color:#5265d8;border-radius:99px;text-transform:uppercase;font-size:.7rem;font-weight:800;letter-spacing:.09em}
+:root{color-scheme:light;font-family:Inter,"Segoe UI",Arial,sans-serif;color:#20241D;background:#f7f8fc}
+*{box-sizing:border-box}body{margin:0;line-height:1.65}a{color:#8A6D1F;text-underline-offset:3px}
+a:hover{text-decoration:underline}a:focus-visible{outline:3px solid #5C6B3C;outline-offset:4px}
+header{background:#fff;border-bottom:1px solid #DDD3BD}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.1rem 0}
+.wrap{width:min(1100px,calc(100% - 36px));margin:auto}.brand{display:flex;align-items:center;gap:.65rem;font-weight:800;color:#20241D;text-decoration:none}.brand img{height:42px;width:42px;border-radius:11px}
+nav{display:flex;gap:.8rem;flex-wrap:wrap}nav a{font-weight:600;font-size:.86rem;color:#20241D;text-decoration:none}
+.hero{background:linear-gradient(125deg,#EFE8D8 0%,#f9f6ff 60%,#e7f8f4 100%);padding:3.8rem 0}
+.pill{display:inline-block;padding:.3rem .8rem;background:#e8e6ff;color:#8A6D1F;border-radius:99px;text-transform:uppercase;font-size:.7rem;font-weight:800;letter-spacing:.09em}
 h1{font-size:clamp(2rem,4.6vw,3.5rem);line-height:1.14;letter-spacing:-.04em;max-width:920px;margin:1rem 0}
 .hero p{max-width:860px;font-size:1.12rem;color:#3f506b}
 main{padding-bottom:4rem}section{margin-top:3rem}h2{font-size:clamp(1.4rem,3vw,1.95rem);line-height:1.3;letter-spacing:-.02em}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:1rem}
-.card{background:#fff;border:1px solid #e7eaf2;border-radius:18px;padding:1.4rem;box-shadow:0 8px 25px #18243a08}
-.card h3{font-size:1.12rem;margin:.15rem 0 .45rem}.card p{color:#52607a;margin:0}
-.action{display:inline-flex;border-radius:10px;background:#5265d8;color:#fff;font-weight:700;padding:.85rem 1.25rem;text-decoration:none;margin-top:1rem}
+.card{background:#fff;border:1px solid #DDD3BD;border-radius:18px;padding:1.4rem;box-shadow:0 8px 25px #20241D08}
+.card h3{font-size:1.12rem;margin:.15rem 0 .45rem}.card p{color:#5A6055;margin:0}
+.action{display:inline-flex;border-radius:10px;background:#8A6D1F;color:#fff;font-weight:700;padding:.85rem 1.25rem;text-decoration:none;margin-top:1rem}
 .action:hover{background:#4052c8;text-decoration:none}
-.subnav{font-size:.82rem;color:#52607a;padding:1rem 0}.subnav a{color:#52607a}
-.faq details{border:1px solid #e7eaf2;background:white;border-radius:12px;padding:1rem 1.2rem;margin:.7rem 0}
-.faq summary{font-weight:700;cursor:pointer}.faq summary h3{display:inline;font-size:1rem;line-height:1.5;margin:0}.faq p{color:#52607a;margin:.7rem 0 0}
+.subnav{font-size:.82rem;color:#5A6055;padding:1rem 0}.subnav a{color:#5A6055}
+.faq details{border:1px solid #DDD3BD;background:white;border-radius:12px;padding:1rem 1.2rem;margin:.7rem 0}
+.faq summary{font-weight:700;cursor:pointer}.faq summary h3{display:inline;font-size:1rem;line-height:1.5;margin:0}.faq p{color:#5A6055;margin:.7rem 0 0}
 ul.clean{padding-left:1.25rem}ul.clean li{padding:.23rem 0}
-footer{background:#18243a;color:#d9e0f0;padding:2.5rem 0}footer a{color:#c5ceff}footer .wrap{display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap}
-.sources li{margin:.5rem 0}.note{font-size:.9rem;color:#65738b}
+footer{background:#20241D;color:#d9e0f0;padding:2.5rem 0}footer a{color:#c5ceff}footer .wrap{display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap}
+.sources li{margin:.5rem 0}.note{font-size:.9rem;color:#5A6055}
 @media(max-width:720px){.hero{padding:2.5rem 0}header .wrap{align-items:flex-start}nav{gap:.7rem}nav a{font-size:.78rem}}
 `;
 mkdirSync(join(publicDir, 'seo'), { recursive: true });
@@ -251,7 +251,7 @@ function renderPage(page) {
         ? { '@type': 'Article', '@id': url + '#article', mainEntityOfPage: url, headline: page.name,
             description: page.description, dateModified: '2026-11-11', author: { '@id': company['@id'] }, publisher: { '@id': company['@id'] } }
         : { '@type': 'Service', '@id': url + '#service', name: page.name, url, description: page.description,
-            provider: { '@id': company['@id'] }, areaServed: [{ '@type': 'City', name: 'Islamabad' }, { '@type': 'Country', name: 'Pakistan' }] },
+            provider: { '@id': company['@id'] }, areaServed: 'Worldwide' },
       { '@type': 'FAQPage', '@id': url + '#faq', mainEntity: page.faqs.map(([q,a]) =>
         ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
     ]
@@ -307,8 +307,8 @@ function renderPage(page) {
     + '<section aria-labelledby="more"><h2 id="more">Explore related topics</h2><ul class="clean">' + related + '</ul></section>'
     + '<section class="card"><h2>' + (page.path === '/services/google-ads/' ? 'Need help with a Google Ads campaign?' : page.path === '/services/meta-ads/' ? 'Planning a Meta Ads campaign?' : 'Discuss your business project') + '</h2><p>Share your service, target audience, goals and the landing page if relevant. We can discuss scope and measurement.</p>'
     + '<a class="action" href="/contact/">Contact Moavia Hassan</a></section>'
-    + '<p class="note">Based in Islamabad, Pakistan. Services are discussed case by case; search rankings, AI citations and advertising returns are not guaranteed.</p>'
-    + '</div></main><footer><div class="wrap"><div><strong>Moavia Hassan</strong><br>Islamabad, Pakistan</div>'
+    + '<p class="note">Working worldwide. Services are discussed case by case; search rankings, AI citations and advertising returns are not guaranteed.</p>'
+    + '</div></main><footer><div class="wrap"><div><strong>Moavia Hassan</strong><br>worldwide</div>'
     + '<div><a href="/">Homepage</a> · <a href="/hire-me/">Hire Me</a> · <a href="/projects/">Projects</a> · <a href="/blog/">Blog</a> · <a href="/about/">About</a> · <a href="/privacy-policy/">Privacy Policy</a> · <a href="/terms-and-conditions/">Terms</a></div>'
     + '<div>© 2026 Moavia Hassan</div></div></footer></body></html>\n';
 }
@@ -320,7 +320,7 @@ for (const page of pages) {
 }
 
 const retiredServicePaths = [
- '/services/seo/', '/services/local-seo-islamabad/', '/services/aeo-geo-optimization/',
+ '/services/seo/', '/services/local-seo/', '/services/aeo-geo-optimization/',
  '/services/ai-website-development/', '/services/wordpress-development/',
  '/services/google-ads/', '/services/meta-ads/'
 ];
@@ -337,7 +337,7 @@ for (const route of retiredServicePaths) {
 
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n'
   + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-  + ['/', ...pages.map(p => p.path)].map(path => '  <url><loc>' + site + path + '</loc></url>').join('\n')
+  + ['/', ...pages.map(p => p.path)].map(path => '  <url><loc>' + site + path + '</loc><lastmod>2026-12-16</lastmod></url>').join('\n')
   + '\n</urlset>\n';
 writeFileSync(join(publicDir, 'sitemap.xml'), sitemap, 'utf8');
 writeFileSync(join(publicDir, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: https://moaviaseo.com/sitemap.xml\n', 'utf8');

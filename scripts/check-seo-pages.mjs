@@ -18,7 +18,7 @@ check(adminHtml.includes('name="robots" content="noindex,nofollow,noarchive"'), 
 check(adminHtml.includes('id="admin-root"'), 'admin app mount missing');
 check(adminHtml.includes('/assets/'), 'admin app JS bundle missing');
 check(!sitemap.includes('/admin/'), 'private admin URL must not appear in sitemap');
-for (const asset of ['cursor-effect.js', 'cursor-effect.css', 'theme-init.js', 'theme-switcher.js', 'theme.css', 'portfolio-premium.css']) {
+for (const asset of ['cursor-effect.js', 'cursor-effect.css', 'theme-init.js', 'theme-switcher.js', 'theme.css', 'portfolio-premium.css', 'preview-home.css', 'preview-home.js', 'preview-pack.css', 'preview-pack.js', 'llms.txt']) {
  check(existsSync(join(dist, asset)), 'cursor asset missing: ' + asset);
 }
 const effectJs = read('cursor-effect.js');
@@ -27,46 +27,51 @@ check(effectJs.includes("prefers-reduced-motion: reduce"), 'cursor must respect 
 const visualCss=read('portfolio-premium.css');
 check(visualCss.includes('prefers-reduced-motion:reduce'),'portfolio transitions must respect reduced motion');
 check(visualCss.includes('.premium-hero') && visualCss.includes('.premium-skills-grid'),'portfolio visual system missing');
-check(root.includes('href="/portfolio-premium.css"'),'homepage premium stylesheet missing');
+check(root.includes('href="/preview-home.css"'),'homepage preview stylesheet missing');
 check(effectJs.includes("pointerType !== 'mouse'"), 'cursor must ignore touch input');
 check(effectJs.includes("pointer-events: none") || effectCss.includes('pointer-events: none'), 'cursor must not intercept clicks');
 check(!effectCss.includes('cursor: none'), 'native cursor must remain accessible');
-check(root.includes('src="/cursor-effect.js"') && root.includes('href="/cursor-effect.css"'), 'cursor missing on homepage');
-check(root.includes('src="/theme-init.js"') && root.includes('href="/theme.css"') && root.includes('src="/theme-switcher.js"'), 'theme support missing from homepage');
-check(read('theme-init.js').includes('prefers-color-scheme: dark'), 'system color preference unsupported');
-check(read('theme-switcher.js').includes('localStorage.setItem'), 'theme preference not persisted');
-check(read('theme-switcher.js').includes('aria-label') && read('theme-switcher.js').includes('aria-pressed'), 'theme switcher needs accessible state');
-check(read('theme.css').includes('html[data-theme="dark"]'), 'dark mode styles missing');
+check(root.includes('src="/preview-home.js"'), 'preview animation pack missing on homepage');
+check(!read('theme.css').includes('data-theme="dark"'), 'dark mode must stay removed (remake decision)');
+check(read('theme.css').includes('#F7F3EA') && read('theme.css').includes('#20241D') && read('theme.css').includes('#8A6D1F'), 'bone/olive/ochre palette missing');
+check(read('preview-home.js').includes('prefers-reduced-motion') && read('preview-pack.js').includes('prefers-reduced-motion'), 'preview animations must respect reduced motion');
+check(read('preview-pack.js').includes('Demo'), 'AI assistant widget must be labelled demo');
+check(read('preview-home.css').includes('.footer-big') && read('preview-home.css').includes('.badge-rot') && read('preview-home.js').includes('three@0.160.0'), 'preview-exact homepage features missing (footer-big/badge/globe)');
+check(!/islamabad|pakistan/i.test(read('preview-home.js')+read('preview-pack.js')), 'removed location words in preview packs');
 
 check(read('robots.txt').includes('Sitemap: '+base+'/sitemap.xml'),'missing sitemap rule');
 const social=readFileSync(join(dist,'social-preview.png'));
 check(social.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')),'social image not PNG');
 check(social.readUInt32BE(16)===1200&&social.readUInt32BE(20)===630,'social image not 1200x630');
 check(root.includes('<link rel="canonical" href="'+base+'/"'),'missing homepage canonical');
-check(root.includes('<h1>I build websites, apps &amp; AI-powered experiences.</h1>'),'wrong homepage fallback H1');
-check(root.includes('Moavia Hassan | Web, App, E-commerce & AI Projects'),'wrong site title');
+check(root.includes('<h1>Websites, apps &amp; AI that bring customers.</h1>'),'wrong homepage fallback H1');
+check(root.includes('Moavia Hassan — Web Developer, Android Developer, AI Automation & SEO Expert'),'wrong site title');
 check(root.includes('https://moaviaseo.com/#person'),'person schema missing');
 check(root.includes('https://www.fiverr.com/moavia_seopro'),'Fiverr missing from homepage person schema');
 check(root.includes('https://www.upwork.com/freelancers/~01c3735023b2f296fa'),'Upwork missing from homepage person schema');
 check(root.includes('mailto:hello@moaviaseo.com'),'public homepage must use verified domain email');
 check(root.includes('href="/hire-me/">Services</a>'),'homepage Services navigation missing');
-check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes("{ label: 'Services', href: '/hire-me/' }"),'React Services navigation missing');
+check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes("href: '/hire-me/'"),'React Services navigation missing');
 check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes('Web/App Projects'),'React projects branding missing');
-check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes('premium-hero-visual'),'hero portrait showcase missing');
-check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes('premium-mobile-nav'),'accessible mobile navigation missing');
+check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes('className="phone"') && readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes('badge-rot') && readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes('footer-big'),'preview-exact hero phone/badge/footer missing');
+check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes('pv-menu-btn'),'accessible mobile navigation missing');
 check(readFileSync(join(process.cwd(),'src/data/githubProjects.json'),'utf8').includes('"id": "moavia-app"'),'Android app project missing from React data');
 check(existsSync(join(dist,'moavia-hassan-portrait.webp')),'Professional photo asset missing');
 check(!root.includes('Moavia SEO Pro'),'old agency branding still in homepage');
 check(root.includes('name="twitter:card"'),'homepage twitter card missing');
 check(root.includes('https://moaviaseo.com/social-preview.png'),'homepage social image missing');
-check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes("{ label: 'About', href: '/about/' }"),'homepage About link must open About page');
-check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes("{ label: 'Contact', href: '/contact/' }"),'homepage Contact link must open Contact page');
+check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes('href="/about/"'),'homepage About link must open About page');
+check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes('href="/contact/"'),'homepage Contact link must open Contact page');
 check(!root.includes('moaviahassan124@gmail.com'),'legacy personal email should not appear on public homepage');
+check(!/islamabad|pakistan/i.test(root),'removed location words must not appear on homepage');
+check(!/\$\s?\d[\d,]*/.test(root),'no prices may appear on homepage');
+check(root.includes('ProfessionalService') && root.includes('FAQPage'),'homepage service/FAQ schema missing');
 for(const href of ['/projects/','/about/','/contact/','/hire-me/']){
  check(root.includes('href="'+href+'"'),'homepage link missing: '+href);
 }
 for(const asset of ['favicon.png','site-logo.png','apple-touch-icon.png','site.webmanifest'])check(existsSync(join(dist,asset)),'asset missing: '+asset);
 check(sitemap.includes('<loc>'+base+'/</loc>'),'homepage missing from sitemap');
+check((sitemap.match(/<lastmod>/g)||[]).length===(sitemap.match(/<loc>/g)||[]).length,'every sitemap URL needs lastmod');
 check((sitemap.match(/<loc>/g)||[]).length===routes.length+1,'unexpected sitemap route count');
 const rootMap=readFileSync(join(process.cwd(),'sitemap.xml'),'utf8'),rootRobots=readFileSync(join(process.cwd(),'robots.txt'),'utf8');
 const urls=x=>[...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).sort().join('\n');
@@ -80,6 +85,8 @@ for(const route of routes){
  check(html.includes('href="/hire-me/">Services</a>'),'Services link missing: '+route);
  check(html.includes('src="/cursor-effect.js"') && html.includes('href="/cursor-effect.css"'),'cursor missing on page: '+route);
  check(html.includes('src="/theme-init.js"') && html.includes('href="/theme.css"') && html.includes('src="/theme-switcher.js"'),'theme support missing on page: '+route);
+ check(html.includes('src="/preview-pack.js"') && html.includes('href="/preview-pack.css"'),'preview inner pack missing on page: '+route);
+ check(!/islamabad|pakistan/i.test(html),'removed location words on page: '+route);
  if(route==='/projects/') {
   check(!html.includes('href="/projects/ranknova/"'),'RankNova must be hidden from the project directory');
   check(html.includes('href="/projects/moavia-app/"'),'Android starter missing from projects directory');
@@ -122,6 +129,8 @@ for(const route of routes){
    check(html.includes('data-fallback-src='),'project screenshot failure fallback missing: '+route);
   }
  } 
+ check(!/islamabad|pakistan/i.test(html),'removed location words must not appear on page: '+route);
+ check(!/\$\s?\d[\d,]*/.test(html),'no prices may appear on page: '+route);
  check((html.match(/<h1(?:\s[^>]*)?>/g)||[]).length===1 && html.includes('</h1>'),'page H1 missing or duplicated: '+route);
  check(html.includes('<meta name="description"'),'description missing: '+route);
  check(html.includes('application/ld+json'),'schema missing: '+route);

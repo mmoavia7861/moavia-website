@@ -32,7 +32,7 @@ function page(path,title,description,body,kind){
  +'<main><div class="wrap subnav"><a href="/">Home</a> / '+(kind==='hire'?'Hire Me':'Contact')+'</div>'
  +(isHire?hireHero():(isContact?contactHero():'<div class="hero"><div class="wrap"><span class="pill">Web Development · SEO Services · App Projects</span><h1>'+clean(title.replace(' | Moavia Hassan',''))+'</h1><p>'+clean(description)+'</p></div></div>'))
  +'<div class="wrap'+(isContact?' contact-premium-content':(isHire?' hire-premium-content':''))+'">'+body+'</div></main>'
- +'<footer><div class="wrap"><div><strong>Moavia Hassan</strong><p>Islamabad, Pakistan</p></div>'
+ +'<footer><div class="wrap"><div><strong>Moavia Hassan</strong><p>worldwide</p></div>'
  +'<div><a href="/hire-me/">Services</a> · <a href="/projects/">Projects</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy-policy/">Privacy Policy</a> · <a href="/terms-and-conditions/">Terms</a></div>'
  +'<div><a href="mailto:hello@moaviaseo.com">Email</a></div></div></footer></body></html>\n';
  const dir=join(root,path.replace(/^\/|\/$/g,''));mkdirSync(dir,{recursive:true});
@@ -50,10 +50,10 @@ const old='/services/';
 const target='/hire-me/';
 const d=join(root,'services');mkdirSync(d,{recursive:true});
 writeFileSync(join(d,'index.html'),'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url='+target+'"><link rel="canonical" href="'+origin+target+'"><title>Page moved | Moavia Hassan</title></head><body><main><h1>Page moved</h1><p>Visit <a href="'+target+'">Hire Me</a>.</p></main></body></html>\n','utf8');
-const moved=[old,'/services/seo/','/services/local-seo-islamabad/','/services/aeo-geo-optimization/','/services/ai-website-development/','/services/wordpress-development/','/services/google-ads/','/services/meta-ads/'];
+const moved=[old,'/services/local-seo-islamabad/','/services/seo/','/services/local-seo/','/services/aeo-geo-optimization/','/services/ai-website-development/','/services/wordpress-development/','/services/google-ads/','/services/meta-ads/'];
 writeFileSync(join(root,'_redirects'),moved.map(p=>p+' '+target+' 301').join('\n')+'\n','utf8');
 const sitemapFile=join(root,'sitemap.xml');let xml=readFileSync(sitemapFile,'utf8');
 if(!xml.includes('</urlset>')||xml.includes('<loc>'+origin+'/hire-me/</loc>'))throw Error('Sitemap generator ordering invalid');
-xml=xml.replace('</urlset>','  <url><loc>'+origin+'/hire-me/</loc></url>\n  <url><loc>'+origin+'/contact/</loc></url>\n</urlset>');
+xml=xml.replace('</urlset>','  <url><loc>'+origin+'/hire-me/</loc><lastmod>2026-12-16</lastmod></url>\n  <url><loc>'+origin+'/contact/</loc><lastmod>2026-12-16</lastmod></url>\n</urlset>');
 writeFileSync(sitemapFile,xml,'utf8');
 console.log('Generated Hire Me and Contact pages with redirects for retired service URLs.');

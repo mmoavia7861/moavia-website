@@ -48,7 +48,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdmin }) => {
             </div>
 
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
-              Founded by Moavia Hassan in Islamabad, Pakistan. We present technical SEO,
+              Founded by Moavia Hassan, working worldwide. We present technical SEO,
               AI-assisted websites, WordPress development, and Meta and Google Ads services. Project results vary.
             </p>
 
@@ -150,7 +150,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdmin }) => {
             <ul className="space-y-2 text-xs text-slate-400">
               <li><a href="/services/" className="hover:text-white">All SEO & Marketing Services</a></li>
               <li><a href="/services/seo/" className="hover:text-white">SEO Services</a></li>
-              <li><a href="/services/local-seo-islamabad/" className="hover:text-white">Local SEO Islamabad</a></li>
+              <li><a href="/services/local-seo/" className="hover:text-white">Local SEO</a></li>
               <li><a href="/services/aeo-geo-optimization/" className="hover:text-white">AEO &amp; GEO</a></li>
               <li><a href="/services/ai-website-development/" className="hover:text-white">AI Websites</a></li>
               <li><a href="/services/wordpress-development/" className="hover:text-white">WordPress Development</a></li>
@@ -180,7 +180,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdmin }) => {
             <div className="space-y-2.5 text-xs text-slate-400">
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-[#5265D8] shrink-0 mt-0.5" />
-                <span>Islamabad, Federal Capital, Pakistan</span>
+                <span>Working worldwide</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#17A99A] shrink-0" />

@@ -34,7 +34,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService, 
   const [businessName, setBusinessName] = useState('');
   const [websiteUrl, setWebsiteUrl] = useState('');
   const [service, setService] = useState(initialService || 'Search Engine Optimization (SEO)');
-  const [budget, setBudget] = useState('$1,000 - $2,500');
+  const [budget, setBudget] = useState('Flexible timeline');
   const [description, setDescription] = useState('');
 
   const [loading, setLoading] = useState(false);
@@ -162,8 +162,8 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService, 
                 </div>
                 <div>
                   <h3 className="text-xs font-bold text-[#18243A]">Headquarters</h3>
-                  <p className="text-xs font-extrabold text-[#18243A]">Islamabad, Federal Capital, Pakistan</p>
-                  <span className="text-[10px] text-[#65738B]">Serving global clients across US, UK, UAE, & Pakistan</span>
+                  <p className="text-xs font-extrabold text-[#18243A]">Working worldwide</p>
+                  <span className="text-[10px] text-[#65738B]">Serving clients worldwide</span>
                 </div>
               </div>
             </div>
@@ -323,7 +323,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService, 
 
                   <div>
                     <label htmlFor="lead-budget" className="text-xs font-bold text-[#18243A] block mb-1">
-                      Estimated Project Budget
+                      Preferred Timeline
                     </label>
                     <select
                       id="lead-budget"
@@ -331,10 +331,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ initialService, 
                       onChange={(e) => setBudget(e.target.value)}
                       className="w-full text-xs p-3.5 rounded-xl border border-[#E7EAF2] bg-[#F8F9FD] text-[#18243A] focus:bg-white focus:outline-[#5265D8]"
                     >
-                      <option value="$500 - $1,000">$500 – $1,000</option>
-                      <option value="$1,000 - $2,500">$1,000 – $2,500</option>
-                      <option value="$2,500 - $5,000">$2,500 – $5,000</option>
-                      <option value="$5,000+ Enterprise">$5,000+ Enterprise Retainer</option>
+                      <option value="As soon as possible">As soon as possible</option>
+                      <option value="Within one month">Within one month</option>
+                      <option value="Flexible timeline">Flexible timeline</option>
+                      <option value="Just exploring">Just exploring</option>
                     </select>
                   </div>
 

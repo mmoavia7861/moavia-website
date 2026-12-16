@@ -13,8 +13,8 @@ const routes = [
   ['/android-development/', 'android'],
   ['/ai-automations/', 'ai'],
 ];
-assert.ok(home.includes('skill-scenes.css'), 'Homepage stylesheet must be linked');
-assert.ok(app.includes('skill-scenes.js'), 'Homepage should load local renderer after mount');
+assert.ok(home.includes('preview-home.css') && home.includes('preview-home.js'), 'Homepage preview stylesheet/pack must be linked');
+assert.ok(app.includes('id="gl"') && app.includes('cube-wrap'), 'Homepage must include preview globe canvas and 3D cubes');
 for (const [route, scene] of routes) {
   const page = join('dist', route.slice(1), 'index.html');
   assert.ok(existsSync(page), route + ' must be generated');
@@ -24,9 +24,7 @@ for (const [route, scene] of routes) {
   assert.ok(html.includes('href="/skill-scenes.css"'), route + ' must load animation styles');
   assert.ok(html.includes('role="img"') && html.includes('aria-label='), route + ' must describe the visual accessibly');
 }
-for (const scene of ['web','android','ai']) {
-  assert.ok(app.includes('data-skill-scene="' + scene + '"'), 'Homepage must include ' + scene);
-}
+assert.ok(load('dist/preview-home.js').includes('three@0.160.0'), 'Homepage globe must lazy-load Three.js');
 assert.ok(!/https?:\/\//.test(renderer), 'Animation renderer must not fetch remote assets');
 assert.ok(css.includes('prefers-reduced-motion:reduce'), 'Reduced motion must be supported');
 assert.ok(css.includes('animation-play-state:paused'), 'Animations must pause offscreen');

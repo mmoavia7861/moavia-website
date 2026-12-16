@@ -20,7 +20,7 @@ export function hireHero(){
   '<span class="hire-premium-eyebrow"><i aria-hidden="true"></i>WEB DEVELOPMENT · SEO · AUTOMATION</span>',
   '<h1 id="hire-premium-title">Your next digital project, <em>built with purpose.</em></h1>',
   '<p class="hire-premium-hero-lead">From a fast, polished website to a clearer search experience or a practical automation idea, let’s turn your requirements into a plan worth building.</p>',
-  '<p class="hire-premium-hero-sub">I’m Moavia Hassan, an independent developer based in Islamabad. Every engagement starts with understanding the project, scope and feasibility.</p>',
+  '<p class="hire-premium-hero-sub">I’m Moavia Hassan, an independent developer working worldwide. Every engagement starts with understanding the project, scope and feasibility.</p>',
   '<div class="hire-premium-hero-actions">',
   '<a class="hire-premium-btn hire-premium-btn--primary" href="/#contact">Start a project enquiry <span aria-hidden="true">↗</span></a>',
   '<a class="hire-premium-btn hire-premium-btn--secondary" href="#hire-services">Explore services <span aria-hidden="true">↓</span></a>',
