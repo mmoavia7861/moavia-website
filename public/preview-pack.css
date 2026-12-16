@@ -5,8 +5,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;z
 #progress{position:fixed;top:0;left:0;height:3px;background:var(--ochre);width:0;z-index:100}
 #loader{position:fixed;inset:0;background:#20241d;color:#f7f3ea;z-index:200;display:grid;place-items:center;transition:transform.9s cubic-bezier(.8,0,.2,1)}
 #loader.done{transform:translateY(-101%)}
-#loader.lname{font-family:Georgia,serif;font-size:42px}#loader.lname span{color:#d9b45c}
-#loader.lpct{font-family:Georgia,serif;font-size:19px;color:#c9cdbd;margin-top:10px;text-align:center}
+#loader{animation:loader-failsafe.9s cubic-bezier(.8,0,.2,1) 3.2s forwards}
+@keyframes loader-failsafe{to{transform:translateY(-101%);visibility:hidden}}
+#loader .lname{font-family:Georgia,serif;font-size:42px}#loader .lname span{color:#d9b45c}
+#loader .lpct{font-family:Georgia,serif;font-size:19px;color:#c9cdbd;margin-top:10px;text-align:center}
 .cursor-dot,.cursor-ring{position:fixed;pointer-events:none;z-index:150;border-radius:50%;transform:translate(-50%,-50%)}
 .cursor-dot{width:8px;height:8px;background:var(--ochre)}
 .cursor-ring{width:38px;height:38px;border:1.5px solid rgba(138,109,31,.65);transition:width.25s,height.25s,background.25s}
@@ -20,7 +22,7 @@ h1.word{display:inline-block;opacity:0;transform:translateY(32px) rotate(2deg);a
 .marquee-track{display:flex;gap:46px;width:max-content;animation:marq 26s linear infinite;font-family:Georgia,serif;font-size:24px;white-space:nowrap}
 .marquee-track b{color:var(--ochre);font-weight:500}
 @keyframes marq{to{transform:translateX(-50%)}}
-.marquee:hover.marquee-track{animation-play-state:paused}
+.marquee:hover .marquee-track{animation-play-state:paused}
 .card{position:relative;overflow:hidden;will-change:transform}
 .card::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,253,246,.5),transparent);transform:skewX(-18deg);transition:left.7s}
 .card:hover::after{left:130%}
@@ -120,3 +122,6 @@ h1 i{background:linear-gradient(100deg,#8a6d1f 20%,#d9b45c 40%,#8a6d1f 60%);back
 
 .reveal{opacity:0;transform:translateY(34px);transition:.8s}.reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+
+#chat-widget{z-index:80}#chat-btn{width:54px;height:54px;font-size:24px}
+@media(max-width:640px){#chat-widget{left:14px;bottom:14px}#chat-btn{width:48px;height:48px;font-size:21px}}

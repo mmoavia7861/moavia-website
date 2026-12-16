@@ -3,16 +3,21 @@
    same CDNs the preview used, fixes a clock syntax error, honours reduced motion. */
 (function(){
 var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function load(src){return new Promise(function(res){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=res;document.head.appendChild(s)})}
+function load(src){return new Promise(function(res){var done=false;function fin(){if(!done){done=true;res()}}var s=document.createElement('script');s.src=src;s.onload=fin;s.onerror=fin;setTimeout(fin,1500);document.head.appendChild(s)})}
 function ready(){return document.querySelector('.hero')&&document.getElementById('loader')}
+function clearLoader(){var l=document.getElementById('loader');if(l){l.classList.add('done');setTimeout(function(){l.style.display='none'},1000)}}
 function start(){
+ // Preloader runs immediately, independent of CDN/animation code, with hard failsafe.
+ (function(){var n=0,el=document.getElementById('lpct');
+  var iv=setInterval(function(){n+=Math.ceil(Math.random()*14);if(n>=100){n=100;clearInterval(iv);setTimeout(clearLoader,200)}if(el)el.textContent=n+'%'},70);
+  setTimeout(function(){clearInterval(iv);if(el)el.textContent='100%';clearLoader()},2500)})();
  if(reduced){var l=document.getElementById('loader');if(l)l.classList.add('done');
   document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('in')});return}
  Promise.all([
   load('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js'),
   load('https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js')
  ]).then(function(){return load('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js')})
- .then(function(){ main();
+ .then(function(){ try{main()}catch(e){clearLoader();document.querySelectorAll('.reveal').forEach(function(x){x.classList.add('in')})}
    var idle=window.requestIdleCallback||function(f){setTimeout(f,600)};
    idle(function(){load('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js').then(globe)});
  });
@@ -49,9 +54,9 @@ if(window.gsap && window.ScrollTrigger){
  // Hero entrance timeline
  gsap.timeline({defaults:{ease:'power3.out'}})
 .from('.nav',{y:-70,opacity:0,duration:.8})
-.from('.hero.tag',{x:-40,opacity:0,duration:.7},'-=.4')
+.from('.hero .tag',{x:-40,opacity:0,duration:.7},'-=.4')
 .from('.hero p.lead',{y:34,opacity:0,duration:.8},'-=.3')
-.from('.hero.cta > *',{y:26,opacity:0,stagger:.12,duration:.6},'-=.45')
+.from('.hero .cta > *',{y:26,opacity:0,stagger:.12,duration:.6},'-=.45')
 .from('.stat',{y:30,opacity:0,stagger:.1,duration:.6},'-=.35')
 .from('.phone',{x:120,rotationY:-38,opacity:0,duration:1.15,ease:'power4.out'},'-=.9');
  // Phone rotates + rises as you scroll (scrubbed 3D)
@@ -101,18 +106,16 @@ addEventListener('mousemove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeigh
  if(!e.isIntersecting)return;const el=e.target,orig=el.textContent;let frame=0;
  const iv=setInterval(()=>{frame++;el.textContent=orig.split('').map((ch,i)=>i<frame*1.6?ch:(ch===' '?' ':chars[Math.random()*chars.length|0])).join('');
  if(frame*1.6>=orig.length){el.textContent=orig;clearInterval(iv)}},34);io.unobserve(el)}),{threshold:.6});
- document.querySelectorAll('section.tag').forEach(el=>{el.classList.add('scramble');io.observe(el)})})();
+ document.querySelectorAll('section .tag').forEach(el=>{el.classList.add('scramble');io.observe(el)})})();
 // Horizontal scroll for work cards (desktop, GSAP pinned)
-if(window.gsap&&window.ScrollTrigger&&innerWidth>900){
- const cards=document.querySelector('.work.cards');
- const dist=()=>cards.scrollWidth-innerWidth+120;
+if(window.gsap&&window.ScrollTrigger&&innerWidth>900&&document.querySelector('.work .cards')){
+ const cards=document.querySelector('.work .cards');
+ const dist=()=>cards?cards.scrollWidth-innerWidth+120:0;
  gsap.to(cards,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.work',start:'top top',end:()=>'+='+dist(),scrub:1,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
 }
 
 
-// Preloader counter
-(function(){let n=0;const el=document.getElementById('lpct'),loader=document.getElementById('loader');
- const iv=setInterval(()=>{n+=Math.ceil(Math.random()*14);if(n>=100){n=100;clearInterval(iv);setTimeout(()=>loader.classList.add('done'),220)}el.textContent=n+'%'},70)})();
+// Preloader counter now runs in start() before CDN loads (failsafe).
 // Smooth scrolling (Lenis) + GSAP sync
 if(window.Lenis){const lenis=new Lenis({duration:1.25,smoothWheel:true});
  function raf(t){lenis.raf(t);requestAnimationFrame(raf)}requestAnimationFrame(raf);
@@ -168,9 +171,9 @@ if(window.gsap&&window.ScrollTrigger){
  function tick(){el.textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Karachi',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' PKT'}
  tick();setInterval(tick,1000)})();
 // Headline words bounce in a wave when hovered
-document.querySelectorAll('h1.word').forEach((w,i)=>{
+document.querySelectorAll('h1 .word').forEach((w,i)=>{
  w.addEventListener('mouseenter',()=>{
- document.querySelectorAll('h1.word').forEach((o,j)=>{
+ document.querySelectorAll('h1 .word').forEach((o,j)=>{
  o.animate([{transform:'translateY(0)'},{transform:`translateY(${-14+Math.abs(j-i)*3}px) rotate(${(j-i)*2}deg)`},{transform:'translateY(0)'}],
  {duration:520,delay:Math.abs(j-i)*55,easing:'cubic-bezier(.2,1.4,.3,1)'})})})});
 // Click anywhere: small ochre/olive particle burst
