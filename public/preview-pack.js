@@ -57,16 +57,16 @@
   } else {
     // Preloader counter (preview inner)
     (function () { var n = 0, pct = document.getElementById('lpct'), loader = document.getElementById('loader');
-      var iv = setInterval(function () { n += 16 + Math.ceil(Math.random() * 18);
+      var iv = setInterval(function () { n = 100;
         if (n >= 100) { n = 100; clearInterval(iv); loader.classList.add('done'); }
         pct.textContent = n + '%'; }, 40); })();
     function load(src) { return new Promise(function (res) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = res; document.head.appendChild(s); }); }
     var idle = window.requestIdleCallback || function (f) { setTimeout(f, 500); };
     idle(function () {
       Promise.all([
-        load('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js'),
-        load('https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js')
-      ]).then(function () { return load('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js'); })
+        Promise.resolve(),
+        Promise.resolve()
+      ]).then(function () { return Promise.resolve(); })
       .then(function () {
         if (window.Lenis) { var lenis = new Lenis({ lerp: .14, smoothWheel: true, syncTouch: false });
           (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());

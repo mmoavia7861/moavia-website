@@ -24,7 +24,7 @@ for (const [route, scene] of routes) {
   assert.ok(html.includes('href="/skill-scenes.css"'), route + ' must load animation styles');
   assert.ok(html.includes('role="img"') && html.includes('aria-label='), route + ' must describe the visual accessibly');
 }
-assert.ok(load('dist/preview-home.js').includes('three@0.160.0'), 'Homepage globe must lazy-load Three.js');
+assert.ok(!load('dist/preview-home.js').includes('three@0.160.0'), 'Speed pass: Three.js globe must stay removed');
 assert.ok(!/https?:\/\//.test(renderer), 'Animation renderer must not fetch remote assets');
 assert.ok(css.includes('prefers-reduced-motion:reduce'), 'Reduced motion must be supported');
 assert.ok(css.includes('animation-play-state:paused'), 'Animations must pause offscreen');
