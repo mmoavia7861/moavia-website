@@ -2,7 +2,7 @@
 :root{--bone:#f7f3ea;--ink:#20241d;--olive:#5c6b3c;--ochre:#8a6d1f;--tan:#8a6d1f;--muted:#5a6055;--line:#ddd3bd;--cream:#20241d}
 /* --- Shared animation pack (same as homepage) --- */
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;z-index:1;background-image:radial-gradient(rgba(32,36,29,.06) 1px,transparent 1px);background-size:22px 22px}
-#progress{position:fixed;top:0;left:0;height:3px;background:var(--ochre);width:0;z-index:100}
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--ochre);width:100%;transform:scaleX(0);transform-origin:left;z-index:100}
 #loader{position:fixed;inset:0;background:#20241d;color:#f7f3ea;z-index:200;display:grid;place-items:center;transition:transform.55s cubic-bezier(.8,0,.2,1)}
 #loader.done{transform:translateY(-101%)}
 #loader{animation:loader-failsafe.55s cubic-bezier(.8,0,.2,1) 1.4s forwards}
@@ -23,7 +23,7 @@ h1.word{display:inline-block;opacity:0;transform:translateY(32px) rotate(2deg);a
 .marquee-track b{color:var(--ochre);font-weight:500}
 @keyframes marq{to{transform:translateX(-50%)}}
 .marquee:hover .marquee-track{animation-play-state:paused}
-.card{position:relative;overflow:hidden;will-change:transform}
+.card{position:relative;overflow:hidden}
 .card::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,253,246,.5),transparent);transform:skewX(-18deg);transition:left.7s}
 .card:hover::after{left:130%}
 .btn{position:relative;overflow:hidden}
@@ -51,13 +51,13 @@ details p{animation:faqin.55s ease}
 .typing-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#d9b45c;margin-right:4px;animation:tblink 1.1s infinite}
 .typing-dot:nth-child(2){animation-delay:.18s}.typing-dot:nth-child(3){animation-delay:.36s}
 @keyframes tblink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
-.skewable{will-change:transform}
+
 
 /* --- Animation upgrade v8 --- */
 body{transition:background-color 1s ease}
 .avail{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-size:13px;margin-bottom:20px;background:rgba(255,253,246,.7)}
 .avail i{width:9px;height:9px;border-radius:50%;background:#5c6b3c;animation:pulse 1.8s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(92,107,60,.5)}70%{box-shadow:0 0 0 12px rgba(92,107,60,0)}100%{box-shadow:0 0 0 0 rgba(92,107,60,0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}}
 h1.word{cursor:default;transition:color.3s}
 h1.word:hover{color:var(--tan)}
 #totop{position:fixed;right:24px;bottom:24px;width:56px;height:56px;border-radius:50%;background:#20241d;color:#f7f3ea;border:0;font-size:22px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(20px);transition:.4s;z-index:90;box-shadow:0 16px 34px rgba(32,36,29,.35)}
@@ -103,7 +103,7 @@ h1 i{background:linear-gradient(100deg,#8a6d1f 20%,#d9b45c 40%,#8a6d1f 60%);back
 @keyframes iconbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 #chat-widget{position:fixed;left:24px;bottom:24px;z-index:95}
 #chat-btn{width:62px;height:62px;border-radius:50%;border:0;background:#20241d;color:#f7f3ea;font-size:27px;cursor:pointer;box-shadow:0 18px 38px rgba(32,36,29,.4);animation:chatpulse 2.6s infinite}
-@keyframes chatpulse{0%{box-shadow:0 0 0 0 rgba(92,107,60,.45)}70%{box-shadow:0 0 0 18px rgba(92,107,60,0)}100%{box-shadow:0 0 0 0 rgba(92,107,60,0)}}
+@keyframes chatpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}}
 #chat-panel{position:absolute;left:0;bottom:78px;width:330px;max-width:86vw;background:#fffdf6;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 34px 70px rgba(32,36,29,.35);opacity:0;transform:translateY(24px) scale(.94);transform-origin:bottom left;pointer-events:none;transition:.45s cubic-bezier(.2,1.3,.3,1)}
 #chat-panel.open{opacity:1;transform:none;pointer-events:auto}
 #chat-panel header{background:#20241d;color:#f7f3ea;padding:16px 18px;font-family:Georgia,serif;font-size:19px}

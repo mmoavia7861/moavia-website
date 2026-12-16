@@ -34,7 +34,9 @@
   function revealInView() { document.querySelectorAll('.reveal:not(.in)').forEach(function (n) {
     var r = n.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) n.classList.add('in'); }); }
   revealInView();
-  addEventListener('scroll', revealInView, { passive: true });
+  var rvTick = false;
+  addEventListener('scroll', function () { if (rvTick) return; rvTick = true;
+    requestAnimationFrame(function () { rvTick = false; revealInView(); }); }, { passive: true });
   addEventListener('hashchange', function () { setTimeout(revealInView, 60); setTimeout(revealInView, 600); });
   var rn = 0, riv = setInterval(function () { revealInView(); if (++rn > 24) clearInterval(riv); }, 500);
   if (reduced) {
@@ -54,7 +56,7 @@
         load('https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js')
       ]).then(function () { return load('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js'); })
       .then(function () {
-        if (window.Lenis) { var lenis = new Lenis({ duration: 1.25, smoothWheel: true });
+        if (window.Lenis) { var lenis = new Lenis({ lerp: .14, smoothWheel: true, syncTouch: false });
           (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
           if (window.ScrollTrigger) lenis.on('scroll', ScrollTrigger.update); }
         if (window.gsap && window.ScrollTrigger) { gsap.registerPlugin(ScrollTrigger);
@@ -69,19 +71,26 @@
               if (r.top < innerHeight && r.bottom > 0) tween.progress(1); }, 3500);
           });
           var trackEl = document.querySelector('.marquee-track');
-          if (trackEl) ScrollTrigger.create({ onUpdate: function (self) { var v = Math.min(Math.abs(self.getVelocity()) / 220, 4); trackEl.style.animationDuration = (26 / (1 + v)) + 's'; } });
+          if (trackEl) { var lastDur = 26; ScrollTrigger.create({ onUpdate: function (self) { var v = Math.min(Math.abs(self.getVelocity()) / 220, 4); var d = 26 / (1 + v); if (Math.abs(d - lastDur) > .6) { lastDur = d; trackEl.style.animationDuration = d + 's'; } } }); }
         }
       });
     });
     // Progress + cursor + trail (preview inner)
     var prog = document.getElementById('progress');
-    addEventListener('scroll', function () { var h = document.documentElement; prog.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%'; }, { passive: true });
-    (function () { var d = document.getElementById('cdot'), ring = document.getElementById('cring'), x = 0, y = 0, rx = 0, ry = 0, last = 0;
-      addEventListener('mousemove', function (e) { x = e.clientX; y = e.clientY; d.style.left = x + 'px'; d.style.top = y + 'px';
-        var now = performance.now(); if (now - last > 52) { last = now; var s = document.createElement('div'); s.className = 'trail';
+    var progTick = false;
+    addEventListener('scroll', function () { if (progTick) return; progTick = true;
+      requestAnimationFrame(function () { progTick = false; var h = document.documentElement;
+        prog.style.transform = 'scaleX(' + (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) + ')'; }); }, { passive: true });
+    (function () { var d = document.getElementById('cdot'), ring = document.getElementById('cring'), x = 0, y = 0, rx = 0, ry = 0, last = 0, ringRun = false;
+      function ringLoop() { rx += (x - rx) * .16; ry += (y - ry) * .16;
+        ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px) translate(-50%,-50%)';
+        if (Math.abs(x - rx) > .4 || Math.abs(y - ry) > .4) requestAnimationFrame(ringLoop); else ringRun = false; }
+      addEventListener('mousemove', function (e) { x = e.clientX; y = e.clientY;
+        d.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%)';
+        if (!ringRun) { ringRun = true; requestAnimationFrame(ringLoop); }
+        var now = performance.now(); if (now - last > 90) { last = now; var s = document.createElement('div'); s.className = 'trail';
           s.style.left = x + 'px'; s.style.top = y + 'px'; document.body.appendChild(s);
-          s.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: .8 }, { transform: 'translate(-50%,-190%) scale(.2)', opacity: 0 }], { duration: 720, easing: 'ease-out' }).onfinish = function () { s.remove(); }; } });
-      (function loop() { rx += (x - rx) * .16; ry += (y - ry) * .16; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(loop); })();
+          s.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: .8 }, { transform: 'translate(-50%,-190%) scale(.2)', opacity: 0 }], { duration: 720, easing: 'ease-out' }).onfinish = function () { s.remove(); }; } }, { passive: true });
       document.querySelectorAll('a,button,summary').forEach(function (n) {
         n.addEventListener('mouseenter', function () { ring.classList.add('big'); });
         n.addEventListener('mouseleave', function () { ring.classList.remove('big'); }); }); })();
@@ -130,9 +139,11 @@
           { transform: 'translate(' + (Math.cos(a) * d) + 'px,' + (Math.sin(a) * d + 40) + 'px) rotate(' + (Math.random() * 540) + 'deg)', opacity: 0 }],
           { duration: 760 + Math.random() * 300, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = function () { s.remove(); }; })(s, a, d); } });
     // Scroll velocity skew (preview inner)
-    (function () { var last = scrollY, skew = 0, els = document.querySelectorAll('h2');
-      (function loop() { var v = scrollY - last; last = scrollY; skew += (Math.max(-3.5, Math.min(3.5, v * .05)) - skew) * .12;
-        els.forEach(function (n) { n.style.transform = 'skewY(' + skew + 'deg)'; }); requestAnimationFrame(loop); })(); })();
+    (function () { var last = scrollY, skew = 0, skewRun = false, els = document.querySelectorAll('h2');
+      function loop() { var v = scrollY - last; last = scrollY; skew += (Math.max(-3.5, Math.min(3.5, v * .05)) - skew) * .12;
+        if (Math.abs(skew) < .02 && v === 0) { skew = 0; els.forEach(function (n) { n.style.transform = ''; }); skewRun = false; return; }
+        els.forEach(function (n) { n.style.transform = 'skewY(' + skew.toFixed(3) + 'deg)'; }); requestAnimationFrame(loop); }
+      addEventListener('scroll', function () { if (!skewRun) { skewRun = true; last = scrollY; requestAnimationFrame(loop); } }, { passive: true }); })();
   }
   // Back to top (preview inner)
   (function () { var b = document.getElementById('totop');

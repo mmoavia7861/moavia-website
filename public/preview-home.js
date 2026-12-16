@@ -20,7 +20,9 @@ function armReveal(){
   document.querySelectorAll('.reveal').forEach(function(e){io.observe(e)});
  }else{document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('in')})}
  revealInView();
- addEventListener('scroll',revealInView,{passive:true});
+ var rvTick=false;
+ addEventListener('scroll',function(){if(rvTick)return;rvTick=true;
+  requestAnimationFrame(function(){rvTick=false;revealInView()})},{passive:true});
  addEventListener('hashchange',function(){setTimeout(revealInView,60);setTimeout(revealInView,600)});
  var n=0,iv=setInterval(function(){revealInView();if(++n>24)clearInterval(iv)},500);
 }
@@ -49,8 +51,12 @@ function main(){
 
 // scroll progress + cursor glow
 const prog=document.getElementById('progress'),glow=document.getElementById('glow');
-addEventListener('scroll',()=>{const h=document.documentElement;prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
-addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px'});
+let progTick=false;
+addEventListener('scroll',()=>{if(progTick)return;progTick=true;requestAnimationFrame(()=>{progTick=false;
+ const h=document.documentElement;prog.style.transform='scaleX('+(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight))+')'})},{passive:true});
+let glowTick=false,gx=0,gy=0;
+addEventListener('mousemove',e=>{gx=e.clientX;gy=e.clientY;if(glowTick)return;glowTick=true;
+ requestAnimationFrame(()=>{glowTick=false;if(glow)glow.style.transform=`translate(${gx}px,${gy}px) translate(-50%,-50%)`})},{passive:true});
 // 3D tilt: phone + cards follow the mouse
 function tilt(el,max){el.addEventListener('mousemove',e=>{const b=el.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;el.style.transform=`rotateY(${x*max}deg) rotateX(${-y*max}deg) translateY(-6px)`});el.addEventListener('mouseleave',()=>el.style.transform='')}
 document.querySelectorAll('.card').forEach(c=>tilt(c,14));
@@ -120,21 +126,24 @@ if(window.gsap && window.ScrollTrigger){
  scrollFrom('.contact > *',{y:50,opacity:0,stagger:.12,duration:.8,ease:'power3.out'},'#contact','top 85%');
  // Marquee speeds up with scroll velocity
  const track=document.querySelector('.marquee-track');
- if(track){let base=26;ScrollTrigger.create({onUpdate:self=>{const v=Math.min(Math.abs(self.getVelocity())/220,4);track.style.animationDuration=(base/(1+v))+'s'}})}
+ if(track){let base=26,lastDur=26;ScrollTrigger.create({onUpdate:self=>{const v=Math.min(Math.abs(self.getVelocity())/220,4);const d=base/(1+v);if(Math.abs(d-lastDur)>.6){lastDur=d;track.style.animationDuration=d+'s'}}})}
 }
 
 
 // Animated thread canvas behind hero (subtle, human, not neon)
-(function(){const c=document.getElementById('thread');if(!c)return;const x=c.getContext('2d');let w,h,t=0,mx=.5,my=.5;
-function size(){w=c.width=c.offsetWidth*devicePixelRatio;h=c.height=c.offsetHeight*devicePixelRatio}size();addEventListener('resize',size);
-addEventListener('mousemove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight});
-(function draw(){t+=.008;x.clearRect(0,0,w,h);
- for(let k=0;k<3;k++){x.beginPath();x.strokeStyle=`rgba(92,107,60,${.34-k*.09})`;x.lineWidth=1.4*devicePixelRatio;
- for(let i=0;i<=90;i++){const px=i/90*w;const py=h*(.62+k*.09)+Math.sin(i*.16+t*2+k*1.7)*34*devicePixelRatio+(my-.5)*70*devicePixelRatio*Math.sin(i/90*Math.PI);i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}
- // travelling dot on first thread
- const i=(t*14)%90,px=i/90*w,py=h*.62+Math.sin(i*.16+t*2)*34*devicePixelRatio;
- x.beginPath();x.fillStyle='#8a6d1f';x.arc(px,py,5*devicePixelRatio,0,7);x.fill();
- requestAnimationFrame(draw)})();
+(function(){const c=document.getElementById('thread');if(!c)return;const x=c.getContext('2d');
+const DPR=Math.min(devicePixelRatio||1,1.5);let w,h,t=0,mx=.5,my=.5,visible=true,running=false;
+function size(){w=c.width=c.offsetWidth*DPR;h=c.height=c.offsetHeight*DPR}size();addEventListener('resize',size);
+addEventListener('mousemove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight},{passive:true});
+function draw(){if(!visible||document.hidden){running=false;return}running=true;t+=.008;x.clearRect(0,0,w,h);
+ for(let k=0;k<3;k++){x.beginPath();x.strokeStyle=`rgba(92,107,60,${.34-k*.09})`;x.lineWidth=1.4*DPR;
+ for(let i=0;i<=60;i++){const px=i/60*w;const py=h*(.62+k*.09)+Math.sin(i*.24+t*2+k*1.7)*34*DPR+(my-.5)*70*DPR*Math.sin(i/60*Math.PI);i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}
+ const i=(t*9)%60,px=i/60*w,py=h*.62+Math.sin(i*.24+t*2)*34*DPR;
+ x.beginPath();x.fillStyle='#8a6d1f';x.arc(px,py,5*DPR,0,7);x.fill();
+ requestAnimationFrame(draw)}
+function kick(){if(!running&&visible&&!document.hidden)requestAnimationFrame(draw)}
+new IntersectionObserver(es=>{visible=es[0].isIntersecting;kick()}).observe(c);
+document.addEventListener('visibilitychange',kick);kick();
 })();
 // Scramble effect on section tags when they enter
 (function(){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ·—';const io=new IntersectionObserver(es=>es.forEach(e=>{
@@ -152,13 +161,17 @@ if(window.gsap&&window.ScrollTrigger&&innerWidth>900&&document.querySelector('.w
 
 // Preloader counter now runs in start() before CDN loads (failsafe).
 // Smooth scrolling (Lenis) + GSAP sync
-if(window.Lenis){const lenis=new Lenis({duration:1.25,smoothWheel:true});
+if(window.Lenis){const lenis=new Lenis({lerp:.14,smoothWheel:true,syncTouch:false});
  function raf(t){lenis.raf(t);requestAnimationFrame(raf)}requestAnimationFrame(raf);
  if(window.ScrollTrigger)lenis.on('scroll',ScrollTrigger.update);}
 // Custom cursor with trailing ring
-(function(){const d=document.getElementById('cdot'),ring=document.getElementById('cring');let x=0,y=0,rx=0,ry=0;
- addEventListener('mousemove',e=>{x=e.clientX;y=e.clientY;d.style.left=x+'px';d.style.top=y+'px'});
- (function loop(){rx+=(x-rx)*.16;ry+=(y-ry)*.16;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop)})();
+(function(){const d=document.getElementById('cdot'),ring=document.getElementById('cring');let x=0,y=0,rx=0,ry=0,ringRun=false;
+ function ringLoop(){rx+=(x-rx)*.16;ry+=(y-ry)*.16;
+  ring.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+  if(Math.abs(x-rx)>.4||Math.abs(y-ry)>.4)requestAnimationFrame(ringLoop);else ringRun=false}
+ addEventListener('mousemove',e=>{x=e.clientX;y=e.clientY;
+  d.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;
+  if(!ringRun){ringRun=true;requestAnimationFrame(ringLoop)}},{passive:true});
  document.querySelectorAll('a,button,.card,.filters span,summary').forEach(el=>{
  el.addEventListener('mouseenter',()=>ring.classList.add('big'));
  el.addEventListener('mouseleave',()=>ring.classList.remove('big'));});})();
@@ -168,22 +181,28 @@ if(window.Lenis){const lenis=new Lenis({duration:1.25,smoothWheel:true});
  document.querySelectorAll('.row').forEach((row,i)=>{
  row.addEventListener('mouseenter',()=>{prev.textContent=data[i][0];prev.style.background=data[i][1];prev.classList.add('show')});
  row.addEventListener('mouseleave',()=>prev.classList.remove('show'));});
- addEventListener('mousemove',e=>{prev.style.left=(e.clientX+26)+'px';prev.style.top=(e.clientY-100)+'px'});})();
+ let pvTick=false,pvx=0,pvy=0;addEventListener('mousemove',e=>{pvx=e.clientX;pvy=e.clientY;if(pvTick)return;pvTick=true;requestAnimationFrame(()=>{pvTick=false;prev.style.left='0';prev.style.top='0';prev.style.translate=(pvx+26)+'px '+(pvy-100)+'px'})},{passive:true});})();
 // Manifesto words light up as you scroll
 (function(){const p=document.getElementById('manifesto-text');if(!p)return;
  p.innerHTML=p.innerHTML.replace(/([^<]+)(?=<|$)/g,m=>m.split(/(\s+)/).map(w=>w.trim()?`<span class="w">${w}</span>`:w).join(''));
  p.querySelectorAll('.hl').forEach(h=>h.classList.add('w'));
  const words=[...p.querySelectorAll('.w')];
+ let lastOn=-1,manTick=false;
  function upd(){const r=p.getBoundingClientRect();const prog=Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(r.height+innerHeight*.35)));
- words.forEach((w,i)=>w.classList.toggle('on',i/words.length<prog))}
- addEventListener('scroll',upd,{passive:true});upd();})();
+ const on=Math.floor(prog*words.length);if(on===lastOn)return;
+ const lo=Math.min(on,lastOn),hi=Math.max(on,lastOn);
+ for(let i=Math.max(0,lo);i<hi;i++)words[i].classList.toggle('on',i<on);
+ lastOn=on}
+ addEventListener('scroll',()=>{if(manTick)return;manTick=true;requestAnimationFrame(()=>{manTick=false;upd()})},{passive:true});upd();})();
 
 
 // Scroll velocity skew: sections lean as you scroll fast, settle when you stop
-(function(){let last=scrollY,skew=0;const els=document.querySelectorAll('section h2,.row,.post');
+(function(){let last=scrollY,skew=0,skewRun=false;const els=document.querySelectorAll('section h2,.row,.post');
  els.forEach(e=>e.classList.add('skewable'));
- (function loop(){const v=scrollY-last;last=scrollY;skew+=(Math.max(-4,Math.min(4,v*.06))-skew)*.12;
- els.forEach(e=>e.style.transform=`skewY(${skew}deg)`);requestAnimationFrame(loop)})();})();
+ function loop(){const v=scrollY-last;last=scrollY;skew+=(Math.max(-4,Math.min(4,v*.06))-skew)*.12;
+  if(Math.abs(skew)<.02&&v===0){skew=0;els.forEach(e=>e.style.transform='');skewRun=false;return}
+  els.forEach(e=>e.style.transform=`skewY(${skew.toFixed(3)}deg)`);requestAnimationFrame(loop)}
+ addEventListener('scroll',()=>{if(!skewRun){skewRun=true;last=scrollY;requestAnimationFrame(loop)}},{passive:true});})();
 // Phone chat: typing dots, then a new message appears, loop
 (function(){const box=document.getElementById('chat-typing');if(!box)return;
  const msgs=['<b>WhatsApp AI:</b> Order confirm ho gaya, kal delivery hai.','<b>WhatsApp AI:</b> Price list bhej di hai, aur kuch chahiye?','<b>WhatsApp AI:</b> Appointment book kar di, reminder bhej doon ga.'];
@@ -198,7 +217,7 @@ if(window.gsap&&window.ScrollTrigger){
   if(fb&&fb.getBoundingClientRect().top<innerHeight)fbTween.progress(1)},3500);
  // Process steps stack like cards while scrolling
  document.querySelectorAll('.step').forEach((s,i)=>{
- gsap.to(s,{scale:1-i*.03,filter:'brightness('+(1-i*.07)+')',ease:'none',
+ gsap.to(s,{scale:1-i*.03,opacity:1-i*.12,ease:'none',
  scrollTrigger:{trigger:s,start:'top 30%',end:'bottom top',scrub:1}});});
 }
 
@@ -280,7 +299,7 @@ document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',e=>{
  s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';
  b.appendChild(s);setTimeout(()=>s.remove(),700)}));
 // Cursor sparkle trail (throttled)
-(function(){let last=0;addEventListener('mousemove',e=>{const now=performance.now();if(now-last<46)return;last=now;
+(function(){let last=0;addEventListener('mousemove',e=>{const now=performance.now();if(now-last<90)return;last=now;
  const s=document.createElement('div');s.className='trail';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';
  document.body.appendChild(s);
  s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:.8},{transform:'translate(-50%,-190%) scale(.2)',opacity:0}],
@@ -289,8 +308,10 @@ document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',e=>{
 (function(){const hero=document.querySelector('.hero');if(!hero)return;
  const layers=[[document.querySelector('.bigword'),14],[document.querySelector('.badge-rot'),26],
  [document.querySelector('.cube-a'),38],[document.querySelector('.cube-b'),52],[document.querySelector('.stage'),10]];
- hero.addEventListener('mousemove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
- layers.forEach(([el,d])=>{if(el)el.style.translate=`${-x*d}px ${-y*d}px`})})})();
+ let parTick=false,parX=0,parY=0;
+ hero.addEventListener('mousemove',e=>{parX=e.clientX/innerWidth-.5;parY=e.clientY/innerHeight-.5;
+  if(parTick)return;parTick=true;requestAnimationFrame(()=>{parTick=false;
+  layers.forEach(([el,d])=>{if(el)el.style.translate=`${-parX*d}px ${-parY*d}px`})})},{passive:true})})();
 // Nav click page-wipe transition
 document.querySelectorAll('.menu a[href^="#"],#dots a').forEach(a=>a.addEventListener('click',e=>{
  const target=document.querySelector(a.getAttribute('href'));if(!target)return;e.preventDefault();
@@ -322,6 +343,7 @@ function globe(){
 // Real 3D scene behind the phone: wireframe globe + orbiting ring + particles
 (function(){const cv=document.getElementById('gl');if(!cv||!window.THREE)return;
  const renderer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
  const scene=new THREE.Scene();
  const cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.z=9;
  const globe=new THREE.Mesh(new THREE.IcosahedronGeometry(2.35,2),
@@ -340,12 +362,18 @@ function globe(){
  addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
  function size(){const w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
  size();addEventListener('resize',size);
- (function anim(t){requestAnimationFrame(anim);const s=t*.001;
+ let glVisible=true,glRun=false,lastGl=0;
+ function anim(t){if(!glVisible||document.hidden){glRun=false;return}
+  requestAnimationFrame(anim);
+  if(t-lastGl<33)return;lastGl=t;const s=t*.001;
  globe.rotation.y=s*.22;globe.rotation.x=s*.1;core.rotation.y=-s*.4;core.rotation.z=s*.25;
  ring.rotation.z=s*.3;stars.rotation.y=s*.05;
  tx+=(mx-tx)*.05;ty+=(my-ty)*.05;group.rotation.y=tx*.9;group.rotation.x=ty*.7;
  group.position.y=Math.sin(s*1.1)*.22;
- renderer.render(scene,cam)})(0);
+ renderer.render(scene,cam)}
+ function glKick(){if(!glRun&&glVisible&&!document.hidden){glRun=true;requestAnimationFrame(anim)}}
+ new IntersectionObserver(es=>{glVisible=es[0].isIntersecting;glKick()}).observe(cv);
+ document.addEventListener('visibilitychange',glKick);glKick();
 })();
 // Drag the phone to spin it in 3D, springs back on release
 (function(){const phone=document.querySelector('.phone');if(!phone)return;let down=false,sx=0,ry=-18;
