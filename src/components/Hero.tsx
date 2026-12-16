@@ -130,8 +130,8 @@ export const Hero: React.FC<HeroProps> = ({
               </button>
             </div>
 
-            <p className="text-sm text-[#18243A]"><span className="font-bold">Phone / WhatsApp:</span>{' '}
-              <a href="tel:+923234313869" className="text-[#4053C6] underline underline-offset-4">+92 323 4313869</a>
+            <p className="text-sm text-[#18243A]"><span className="font-bold">Contact:</span>{' '}
+              <a href="/contact/" className="text-[#4053C6] underline underline-offset-4"></a>
               {' · '}<a href="mailto:moaviahassan124@gmail.com" className="text-[#4053C6] underline underline-offset-4">Email</a></p>
             {/* Founder profile */}
             <div className="flex items-center gap-4 pt-4 border-t border-[#E7EAF2]">

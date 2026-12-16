@@ -43,7 +43,7 @@ page('/hire-me/','Hire Web Developer & SEO Services | Moavia Hassan',
 hireContent(),
 'hire');
 page('/contact/','Contact Moavia Hassan | Website, SEO & Automation Projects',
- 'Contact Moavia Hassan about website development, technical SEO, online tools or automation ideas. Reach out by email, WhatsApp or the project enquiry form.',
+ 'Contact Moavia Hassan about website development, technical SEO, online tools or automation ideas. Reach out by email or the project enquiry form.',
  contactContent(),
  'contact');
 const old='/services/';
@@ -51,7 +51,7 @@ const target='/hire-me/';
 const d=join(root,'services');mkdirSync(d,{recursive:true});
 writeFileSync(join(d,'index.html'),'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url='+target+'"><link rel="canonical" href="'+origin+target+'"><title>Page moved | Moavia Hassan</title></head><body><main><h1>Page moved</h1><p>Visit <a href="'+target+'">Hire Me</a>.</p></main></body></html>\n','utf8');
 const moved=[old,'/services/local-seo-islamabad/','/services/seo/','/services/local-seo/','/services/aeo-geo-optimization/','/services/ai-website-development/','/services/wordpress-development/','/services/google-ads/','/services/meta-ads/'];
-writeFileSync(join(root,'_redirects'),moved.map(p=>p+' '+target+' 301').join('\n')+'\n','utf8');
+writeFileSync(join(root,'_redirects'),moved.map(p=>p+' '+target+' 301').join('\n')+'\n/certificates/ /about/ 301\n/certificates /about/ 301\n','utf8');
 const sitemapFile=join(root,'sitemap.xml');let xml=readFileSync(sitemapFile,'utf8');
 if(!xml.includes('</urlset>')||xml.includes('<loc>'+origin+'/hire-me/</loc>'))throw Error('Sitemap generator ordering invalid');
 xml=xml.replace('</urlset>','  <url><loc>'+origin+'/hire-me/</loc><lastmod>2026-12-16</lastmod></url>\n  <url><loc>'+origin+'/contact/</loc><lastmod>2026-12-16</lastmod></url>\n</urlset>');

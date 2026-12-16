@@ -113,8 +113,8 @@ export const FounderSection: React.FC<FounderSectionProps> = ({ onDirectConsulta
                 </div>
                 <div className="flex items-center gap-2 text-[#65738B]">
                   <Phone className="w-4 h-4 text-[#08786F] shrink-0" />
-                  <a href="https://wa.me/923234313869" target="_blank" rel="noopener noreferrer" className="hover:text-[#08786F] transition-colors">
-                    +92 323 4313869 (WhatsApp)
+                  <a href="/contact/" target="_blank" rel="noopener noreferrer" className="hover:text-[#08786F] transition-colors">
+                    Contact form
                   </a>
                 </div>
               </div>
@@ -213,13 +213,13 @@ export const FounderSection: React.FC<FounderSectionProps> = ({ onDirectConsulta
               </button>
 
               <a
-                href="https://wa.me/923234313869?text=Hello%20Moavia,%20I%20visited%20Moavia%20SEO%20Pro%20and%20would%20like%20to%20discuss%20your%20professional%20digital%20services."
+                href="/contact/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="bg-[#17A99A] hover:bg-[#149284] text-white font-bold text-xs sm:text-sm px-5 py-3.5 rounded-xl shadow-md flex items-center gap-2 transition-transform hover:scale-105"
               >
                 <Phone className="w-4 h-4" />
-                <span>WhatsApp Directly</span>
+                <span>Contact directly</span>
               </a>
             </div>
 

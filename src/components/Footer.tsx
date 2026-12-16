@@ -184,8 +184,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdmin }) => {
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#17A99A] shrink-0" />
-                <a href="https://wa.me/923234313869" target="_blank" rel="noopener noreferrer" className="hover:text-[#17A99A]">
-                  +92 323 4313869 (WhatsApp)
+                <a href="/contact/" target="_blank" rel="noopener noreferrer" className="hover:text-[#17A99A]">
+                  Contact form
                 </a>
               </div>
               <div className="flex items-center gap-2">

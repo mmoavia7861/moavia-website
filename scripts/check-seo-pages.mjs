@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 const dist=join(process.cwd(),'dist'), base='https://moaviaseo.com';
 const routes=[
@@ -27,11 +27,11 @@ check(effectJs.includes("prefers-reduced-motion: reduce"), 'cursor must respect 
 const visualCss=read('portfolio-premium.css');
 check(visualCss.includes('prefers-reduced-motion:reduce'),'portfolio transitions must respect reduced motion');
 check(visualCss.includes('.premium-hero') && visualCss.includes('.premium-skills-grid'),'portfolio visual system missing');
-check(root.includes('href="/preview-home.css?v=20261216i"'),'homepage preview stylesheet missing');
+check(root.includes('href="/preview-home.css?v=20261216j"'),'homepage preview stylesheet missing');
 check(effectJs.includes("pointerType !== 'mouse'"), 'cursor must ignore touch input');
 check(effectJs.includes("pointer-events: none") || effectCss.includes('pointer-events: none'), 'cursor must not intercept clicks');
 check(!effectCss.includes('cursor: none'), 'native cursor must remain accessible');
-check(root.includes('src="/preview-home.js?v=20261216i"'), 'preview animation pack missing on homepage');
+check(root.includes('src="/preview-home.js?v=20261216j"'), 'preview animation pack missing on homepage');
 check(!read('theme.css').includes('data-theme="dark"'), 'dark mode must stay removed (remake decision)');
 check(read('theme.css').includes('#F7F3EA') && read('theme.css').includes('#20241D') && read('theme.css').includes('#8A6D1F'), 'bone/olive/ochre palette missing');
 check(read('preview-home.js').includes('prefers-reduced-motion') && read('preview-pack.js').includes('prefers-reduced-motion'), 'preview animations must respect reduced motion');
@@ -85,7 +85,7 @@ for(const route of routes){
  check(html.includes('href="/hire-me/">Services</a>'),'Services link missing: '+route);
  check(html.includes('src="/cursor-effect.js"') && html.includes('href="/cursor-effect.css"'),'cursor missing on page: '+route);
  check(html.includes('src="/theme-init.js"') && html.includes('href="/theme.css"') && html.includes('src="/theme-switcher.js"'),'theme support missing on page: '+route);
- check(html.includes('src="/preview-pack.js?v=20261216i"') && html.includes('href="/preview-pack.css?v=20261216i"'),'preview inner pack missing on page: '+route);
+ check(html.includes('src="/preview-pack.js?v=20261216j"') && html.includes('href="/preview-pack.css?v=20261216j"'),'preview inner pack missing on page: '+route);
  check(!/islamabad|pakistan/i.test(html),'removed location words on page: '+route);
  if(route==='/projects/') {
   check(!html.includes('href="/projects/ranknova/"'),'RankNova must be hidden from the project directory');
@@ -177,9 +177,19 @@ for(const route of ['/web-development/','/android-development/','/ai-automations
  check(html.includes('portfolio-detail-page'),'portfolio layout marker missing on '+route);
  check(html.includes('portfolio-premium.css'),'premium stylesheet not loaded on '+route);
 }
-const certificates=read('certificates/index.html');
-check(certificates.includes('noindex,follow'),'unverified certificate list must be noindex');
-check(!sitemap.includes('<loc>'+base+'/certificates/</loc>'),'unverified certificates placeholder should not be in sitemap');
+check(!existsSync(join(dist,'certificates','index.html')),'Certificates page must stay removed');
+check(!sitemap.includes('/certificates'),'Certificates must not be in sitemap');
+check(read('_redirects').includes('/certificates/ /about/ 301'),'Certificates redirect missing');
+// Retired public details guard: no phone/WhatsApp number, wa.me link or
+// Certificates link anywhere in built public HTML.
+const htmlFiles=[];
+const walk=dir=>{for(const e of readdirSync(dir,{withFileTypes:true})){const f=join(dir,e.name);if(e.isDirectory())walk(f);else if(e.name.endsWith('.html'))htmlFiles.push(f);}};
+walk(dist);
+for(const f of htmlFiles){
+ const html=readFileSync(f,'utf8');
+ check(!/\+92|323[\s-]?4313869|wa\.me/i.test(html),'retired phone/WhatsApp found in '+f);
+ check(!/href="\/certificates\/?"/i.test(html),'Certificates link found in '+f);
+}
 for(const route of ['/services/','/services/seo/','/services/google-ads/','/services/meta-ads/']){
  const html=read(join(route.replace(/^\/|\/$/g,''),'index.html'));
  check(html.includes('noindex')&&html.includes('/hire-me/'),'retired route not redirected: '+route);
