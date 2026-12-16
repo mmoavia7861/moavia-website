@@ -90,11 +90,7 @@ function start(){
   load('https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js')
  ]).then(function(){return load('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js')})
  .then(function(){ try{main()}catch(e){clearLoader();document.querySelectorAll('.reveal').forEach(function(x){x.classList.add('in')})}
-   // Three.js globe: desktop fine-pointer only, long idle, never blocks hero.
-   if(innerWidth>900&&matchMedia('(pointer:fine)').matches){
-     var idle=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:3000})}:function(f){setTimeout(f,2500)};
-     idle(function(){load('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js').then(globe)});
-   } else { globe(); }
+   globe(); // lightweight canvas globe, no Three.js download
  });});
 }
 function main(){
@@ -417,40 +413,30 @@ document.querySelectorAll('.menu a[href^="#"],#dots a').forEach(a=>a.addEventLis
 
 }
 function globe(){
-// Real 3D scene behind the phone: wireframe globe + orbiting ring + particles
-(function(){const cv=document.getElementById('gl');if(!cv||!window.THREE)return;
- const renderer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
- const scene=new THREE.Scene();
- const cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.z=9;
- const globe=new THREE.Mesh(new THREE.IcosahedronGeometry(2.35,2),
- new THREE.MeshBasicMaterial({color:0x5c6b3c,wireframe:true,transparent:true,opacity:.5}));
- const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15,1),
- new THREE.MeshBasicMaterial({color:0x8a6d1f,wireframe:true,transparent:true,opacity:.85}));
- const ring=new THREE.Mesh(new THREE.TorusGeometry(3.25,.035,10,140),
- new THREE.MeshBasicMaterial({color:0x8a6d1f,transparent:true,opacity:.8}));
- ring.rotation.x=1.25;
- const pts=[];for(let i=0;i<420;i++){const r=3.6+Math.random()*2.4,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
- pts.push(r*Math.sin(ph)*Math.cos(th),r*Math.sin(ph)*Math.sin(th),r*Math.cos(ph))}
- const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
- const stars=new THREE.Points(pg,new THREE.PointsMaterial({color:0x8a6d1f,size:.045,transparent:true,opacity:.75}));
- const group=new THREE.Group();group.add(globe,core,ring,stars);group.position.x=.7;scene.add(group);
- let mx=0,my=0,tx=0,ty=0;
- addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
- function size(){const w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
- size();addEventListener('resize',size);
- let glVisible=true,glRun=false,lastGl=0;
- function anim(t){if(!glVisible||document.hidden){glRun=false;return}
-  requestAnimationFrame(anim);
-  if(t-lastGl<33)return;lastGl=t;const s=t*.001;
- globe.rotation.y=s*.22;globe.rotation.x=s*.1;core.rotation.y=-s*.4;core.rotation.z=s*.25;
- ring.rotation.z=s*.3;stars.rotation.y=s*.05;
- tx+=(mx-tx)*.05;ty+=(my-ty)*.05;group.rotation.y=tx*.9;group.rotation.x=ty*.7;
- group.position.y=Math.sin(s*1.1)*.22;
- renderer.render(scene,cam)}
- function glKick(){if(!glRun&&glVisible&&!document.hidden){glRun=true;requestAnimationFrame(anim)}}
- new IntersectionObserver(es=>{glVisible=es[0].isIntersecting;glKick()}).observe(cv);
- document.addEventListener('visibilitychange',glKick);glKick();
+// Lightweight canvas wireframe globe (replaces ~600KB Three.js, same gold/olive look)
+(function(){const cv=document.getElementById('gl');if(!cv)return;const x=cv.getContext('2d');
+const DPR=Math.min(devicePixelRatio||1,1.5);let W,H,mx=0,my=0,tx=0,ty=0,vis=true,run=false,last=0;
+const stars=[];for(let i=0;i<140;i++)stars.push([Math.random(),Math.random(),Math.random()*1.6+.4]);
+function size(){W=cv.width=cv.clientWidth*DPR;H=cv.height=cv.clientHeight*DPR}size();addEventListener('resize',size);
+addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+function ell(cx,cy,rx,ry,rot,col,lw){x.beginPath();x.strokeStyle=col;x.lineWidth=lw;x.ellipse(cx,cy,Math.abs(rx),Math.abs(ry),rot,0,7);x.stroke()}
+function draw(t){if(!vis||document.hidden){run=false;return}requestAnimationFrame(draw);if(t-last<33)return;last=t;
+ const s=t*.001;tx+=(mx-tx)*.05;ty+=(my-ty)*.05;x.clearRect(0,0,W,H);
+ const cx=W*.58+tx*30*DPR,cy=H*.5+Math.sin(s*1.1)*14*DPR+ty*24*DPR,R=Math.min(W,H)*.34;
+ stars.forEach(function(p,i){x.beginPath();x.fillStyle='rgba(138,109,31,.55)';x.arc((p[0]*W+s*6*DPR*(i%3+1))%W,p[1]*H,p[2]*DPR,0,7);x.fill()});
+ // orbiting ring
+ ell(cx,cy,R*1.38,R*.42,-.42+Math.sin(s*.3)*.06,'rgba(138,109,31,.8)',1.6*DPR);
+ // latitudes
+ for(let i=-3;i<=3;i++){const f=i/3.6,ry=R*Math.sqrt(1-f*f);ell(cx,cy+f*R,ry,ry*.22,0,'rgba(92,107,60,.5)',1.1*DPR)}
+ // meridians rotating
+ for(let i=0;i<7;i++){const ph=s*.22+i*Math.PI/7;ell(cx,cy,R*Math.cos(ph),R,0,'rgba(92,107,60,.5)',1.1*DPR)}
+ // inner core
+ for(let i=0;i<4;i++){const ph=-s*.4+i*Math.PI/4;ell(cx,cy,R*.48*Math.cos(ph),R*.48,0,'rgba(138,109,31,.85)',1.2*DPR)}
+ ell(cx,cy,R,R,0,'rgba(92,107,60,.65)',1.4*DPR);
+}
+function kick(){if(!run&&vis&&!document.hidden){run=true;requestAnimationFrame(draw)}}
+new IntersectionObserver(es=>{vis=es[0].isIntersecting;kick()}).observe(cv);
+document.addEventListener('visibilitychange',kick);kick();
 })();
 // Drag the phone to spin it in 3D, springs back on release
 (function(){const phone=document.querySelector('.phone');if(!phone)return;let down=false,sx=0,ry=-18;
