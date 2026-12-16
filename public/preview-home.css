@@ -128,7 +128,7 @@ h2{overflow:hidden}
 #thread{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
 .scramble{font-variant-numeric:tabular-nums}
 @media(min-width:901px){
-.work .cards{display:flex;gap:20px;overflow-x:auto;width:auto;scroll-snap-type:x mandatory;padding-bottom:14px;scrollbar-width:thin}
+.work .cards{display:flex;gap:20px;overflow:visible;width:max-content}
 .work .card{width:380px;flex:0 0 380px}
 .work{overflow:hidden}
 }
@@ -137,7 +137,7 @@ h2{overflow:hidden}
 /* --- Animation upgrade v5 --- */
 #loader{position:fixed;inset:0;background:#20241d;color:#f7f3ea;z-index:200;display:grid;place-items:center;transition:transform.55s cubic-bezier(.8,0,.2,1)}
 #loader.done{transform:translateY(-101%)}
-#loader{animation:loader-failsafe.55s cubic-bezier(.8,0,.2,1) 1.4s forwards}
+#loader{animation:loader-failsafe.55s cubic-bezier(.8,0,.2,1) .45s forwards}
 @keyframes loader-failsafe{to{transform:translateY(-101%);visibility:hidden}}
 #loader .lname{font-family:Georgia,serif;font-size:44px}#loader .lname span{color:#d9b45c}
 #loader .lpct{font-family:Georgia,serif;font-size:20px;color:#c9cdbd;margin-top:10px;text-align:center}
@@ -291,8 +291,5 @@ section{padding-top:36px;padding-bottom:36px}
 .blog{gap:16px}
 @media(max-width:900px){section{padding-top:32px;padding-bottom:32px}}
 
-/* speed pass */
-#loader{display:none!important}
-#gl{display:none}
-.work .card{scroll-snap-align:start;flex:0 0 min(420px,86vw)}
 @media(pointer:coarse){#cdot,#cring,#glow{display:none!important}}
+@media(max-width:900px){.work .cards{overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px}.work .card{scroll-snap-align:start}}
