@@ -139,9 +139,8 @@ if(window.gsap && window.ScrollTrigger){
 .from('.hero p.lead',{y:34,opacity:0,duration:.8},'-=.3')
 .from('.hero .cta > *',{y:26,opacity:0,stagger:.12,duration:.6},'-=.45')
 .from('.stat',{y:30,opacity:0,stagger:.1,duration:.6},'-=.35')
-.from('.phone',{x:120,rotationY:-38,opacity:0,duration:1.15,ease:'power4.out'},'-=.9');
  // Phone rotates + rises as you scroll (scrubbed 3D)
- gsap.to('.phone',{rotationY:14,rotationX:-5,y:-70,ease:'none',
+ gsap.to('.phone',{rotationY:14,rotationX:-5,y:-70,ease:'none',immediateRender:false,
  scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
  gsap.to('.bigword',{x:-160,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
  gsap.to('.badge-rot',{y:90,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
