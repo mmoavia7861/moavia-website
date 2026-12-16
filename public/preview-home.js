@@ -76,21 +76,11 @@ function start(){
  armReveal();
  splitManifesto();
  setInterval(forceVisibleInView,350);
- // Preloader runs immediately, independent of CDN/animation code, with hard failsafe.
- (function(){var n=0,el=document.getElementById('lpct');
-  var iv=setInterval(function(){n+=16+Math.ceil(Math.random()*18);if(n>=100){n=100;clearInterval(iv);clearLoader()}if(el)el.textContent=n+'%'},40);
-  setTimeout(function(){clearInterval(iv);if(el)el.textContent='100%';clearLoader()},1200)})();
- if(reduced){var l=document.getElementById('loader');if(l)l.classList.add('done');
-  document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('in')});return}
- var idle0=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:800})}:function(f){setTimeout(f,250)};
- idle0(function(){Promise.all([
-  load('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js'),
-  load('https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js')
- ]).then(function(){return load('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js')})
- .then(function(){ try{main()}catch(e){clearLoader();document.querySelectorAll('.reveal').forEach(function(x){x.classList.add('in')})}
-   var idle=window.requestIdleCallback||function(f){setTimeout(f,600)};
-   idle(function(){load('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js').then(globe)});
- });});
+ // Speed pass: no preloader counter, no CDN animation libs (GSAP/Lenis/Three
+ // removed, ~750KB). Native scroll + IO/CSS reveals only.
+ clearLoader();
+ if(reduced){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('in')});return}
+ try{main()}catch(e){document.querySelectorAll('.reveal').forEach(function(x){x.classList.add('in')})}
 }
 function main(){
 
@@ -182,7 +172,7 @@ if(window.gsap && window.ScrollTrigger){
 
 
 // Animated thread canvas behind hero (subtle, human, not neon)
-(function(){const c=document.getElementById('thread');if(!c)return;const x=c.getContext('2d');
+(function(){const c=document.getElementById('thread');if(!c||innerWidth<900||matchMedia('(pointer:coarse)').matches)return;const x=c.getContext('2d');
 const DPR=Math.min(devicePixelRatio||1,1.5);let w,h,t=0,mx=.5,my=.5,visible=true,running=false;
 function size(){w=c.width=c.offsetWidth*DPR;h=c.height=c.offsetHeight*DPR}size();addEventListener('resize',size);
 addEventListener('mousemove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight},{passive:true});
@@ -253,8 +243,8 @@ if(window.Lenis){const lenis=new Lenis({lerp:.14,smoothWheel:true,syncTouch:fals
  addEventListener('scroll',()=>{if(manTick)return;manTick=true;requestAnimationFrame(()=>{manTick=false;upd()})},{passive:true});upd();})();
 
 
-// Scroll velocity skew: sections lean as you scroll fast, settle when you stop
-(function(){let last=scrollY,skew=0,skewRun=false;const els=document.querySelectorAll('.row,.post');
+// Velocity skew removed in speed pass
+if(false)(function(){let last=scrollY,skew=0,skewRun=false;const els=document.querySelectorAll('.row,.post');
  els.forEach(e=>e.classList.add('skewable'));
  function loop(){const v=scrollY-last;last=scrollY;skew+=(Math.max(-1.4,Math.min(1.4,v*.022))-skew)*.14;
   if(Math.abs(skew)<.02&&v===0){skew=0;els.forEach(e=>e.style.transform='');skewRun=false;return}
@@ -355,8 +345,8 @@ document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',e=>{
  const d=Math.max(r.width,r.height);s.style.width=s.style.height=d+'px';
  s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';
  b.appendChild(s);setTimeout(()=>s.remove(),700)}));
-// Cursor sparkle trail (throttled)
-(function(){let last=0;addEventListener('mousemove',e=>{const now=performance.now();if(now-last<90)return;last=now;
+// Cursor sparkle trail removed in speed pass
+if(false)(function(){let last=0;addEventListener('mousemove',e=>{const now=performance.now();if(now-last<90)return;last=now;
  const s=document.createElement('div');s.className='trail';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';
  document.body.appendChild(s);
  s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:.8},{transform:'translate(-50%,-190%) scale(.2)',opacity:0}],
@@ -397,41 +387,7 @@ document.querySelectorAll('.menu a[href^="#"],#dots a').forEach(a=>a.addEventLis
 
 }
 function globe(){
-// Real 3D scene behind the phone: wireframe globe + orbiting ring + particles
-(function(){const cv=document.getElementById('gl');if(!cv||!window.THREE)return;
- const renderer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
- const scene=new THREE.Scene();
- const cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.z=9;
- const globe=new THREE.Mesh(new THREE.IcosahedronGeometry(2.35,2),
- new THREE.MeshBasicMaterial({color:0x5c6b3c,wireframe:true,transparent:true,opacity:.5}));
- const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15,1),
- new THREE.MeshBasicMaterial({color:0x8a6d1f,wireframe:true,transparent:true,opacity:.85}));
- const ring=new THREE.Mesh(new THREE.TorusGeometry(3.25,.035,10,140),
- new THREE.MeshBasicMaterial({color:0x8a6d1f,transparent:true,opacity:.8}));
- ring.rotation.x=1.25;
- const pts=[];for(let i=0;i<420;i++){const r=3.6+Math.random()*2.4,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
- pts.push(r*Math.sin(ph)*Math.cos(th),r*Math.sin(ph)*Math.sin(th),r*Math.cos(ph))}
- const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
- const stars=new THREE.Points(pg,new THREE.PointsMaterial({color:0x8a6d1f,size:.045,transparent:true,opacity:.75}));
- const group=new THREE.Group();group.add(globe,core,ring,stars);group.position.x=.7;scene.add(group);
- let mx=0,my=0,tx=0,ty=0;
- addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
- function size(){const w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
- size();addEventListener('resize',size);
- let glVisible=true,glRun=false,lastGl=0;
- function anim(t){if(!glVisible||document.hidden){glRun=false;return}
-  requestAnimationFrame(anim);
-  if(t-lastGl<33)return;lastGl=t;const s=t*.001;
- globe.rotation.y=s*.22;globe.rotation.x=s*.1;core.rotation.y=-s*.4;core.rotation.z=s*.25;
- ring.rotation.z=s*.3;stars.rotation.y=s*.05;
- tx+=(mx-tx)*.05;ty+=(my-ty)*.05;group.rotation.y=tx*.9;group.rotation.x=ty*.7;
- group.position.y=Math.sin(s*1.1)*.22;
- renderer.render(scene,cam)}
- function glKick(){if(!glRun&&glVisible&&!document.hidden){glRun=true;requestAnimationFrame(anim)}}
- new IntersectionObserver(es=>{glVisible=es[0].isIntersecting;glKick()}).observe(cv);
- document.addEventListener('visibilitychange',glKick);glKick();
-})();
+// Three.js globe removed in speed pass (CSS rings remain).
 // Drag the phone to spin it in 3D, springs back on release
 (function(){const phone=document.querySelector('.phone');if(!phone)return;let down=false,sx=0,ry=-18;
  phone.addEventListener('pointerdown',e=>{down=true;sx=e.clientX;phone.setPointerCapture(e.pointerId)});

@@ -131,3 +131,6 @@ h1 i{background:linear-gradient(100deg,#8a6d1f 20%,#d9b45c 40%,#8a6d1f 60%);back
 #chat-panel{left:auto;right:0;transform-origin:bottom right}
 #totop{bottom:92px}
 @media(max-width:640px){#chat-widget{right:14px;bottom:14px}#totop{right:14px;bottom:76px}}
+
+#loader{display:none!important}
+@media(pointer:coarse){.cursor-dot,.cursor-ring{display:none!important}}

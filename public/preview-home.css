@@ -128,7 +128,7 @@ h2{overflow:hidden}
 #thread{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
 .scramble{font-variant-numeric:tabular-nums}
 @media(min-width:901px){
-.work .cards{display:flex;gap:20px;overflow:visible;width:max-content}
+.work .cards{display:flex;gap:20px;overflow-x:auto;width:auto;scroll-snap-type:x mandatory;padding-bottom:14px;scrollbar-width:thin}
 .work .card{width:380px;flex:0 0 380px}
 .work{overflow:hidden}
 }
@@ -290,3 +290,9 @@ section{padding-top:36px;padding-bottom:36px}
 .about-photo img{background:#efe8d8}
 .blog{gap:16px}
 @media(max-width:900px){section{padding-top:32px;padding-bottom:32px}}
+
+/* speed pass */
+#loader{display:none!important}
+#gl{display:none}
+.work .card{scroll-snap-align:start;flex:0 0 min(420px,86vw)}
+@media(pointer:coarse){#cdot,#cring,#glow{display:none!important}}
