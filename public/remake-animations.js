@@ -125,31 +125,4 @@ if(fine && !reduced){
     }});
 }
 
-/* AI assistant demo widget (clearly labelled demo, keyword answers only) */
-var chat=document.createElement('div');chat.id='rm-chat';
-chat.innerHTML='<div id="rm-chat-panel" role="dialog" aria-label="AI assistant demo">'
- +'<header>Moavia AI Assistant<small>Demo — on a client site this answers from your real business information</small></header>'
- +'<div id="rm-chat-log"><div class="rm-msg bot">Assalam-o-Alaikum! I am a demo of the AI assistant Moavia builds. Ask about websites, Android apps, chatbots or SEO.</div></div>'
- +'<form id="rm-chat-form"><input id="rm-chat-input" placeholder="Type your question…" autocomplete="off" aria-label="Your question"><button type="submit" aria-label="Send">➤</button></form></div>'
- +'<button id="rm-chat-btn" type="button" title="AI assistant demo" aria-label="Open AI assistant demo">🤖</button>';
-document.body.appendChild(chat);
-var panel=chat.querySelector('#rm-chat-panel'),log=chat.querySelector('#rm-chat-log'),
-    form=chat.querySelector('#rm-chat-form'),input=chat.querySelector('#rm-chat-input');
-chat.querySelector('#rm-chat-btn').addEventListener('click',function(){
-  panel.classList.toggle('open');if(panel.classList.contains('open'))input.focus();});
-function addMsg(text,who){var d=document.createElement('div');d.className='rm-msg '+who;
-  d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
-function answer(q){q=q.toLowerCase();
-  if(/price|cost|qeemat|charges/.test(q))return 'Prices are quoted after your project is understood — no prices are listed on this website. Send the contact form and Moavia replies within 24 hours.';
-  if(/seo|rank|google|aeo|geo/.test(q))return 'Moavia does SEO, AEO and GEO together: Google rankings, AI Overview answers and ChatGPT-style citations, with honest reporting and no guaranteed rankings.';
-  if(/android|app/.test(q))return 'Android apps are built with Kotlin and Jetpack Compose, shown with real screens and honest live/demo/prototype labels. See the Android page and MealVerse case study.';
-  if(/chatbot|whatsapp|automation|ai/.test(q))return 'WhatsApp AI chatbots answer from your real prices and policies, day and night, in Roman Urdu and English — and hand over to a human when needed. This widget is a small demo.';
-  if(/web|website|store|e-?commerce/.test(q))return 'Websites are fast, mobile-first and built with SEO/AEO/GEO inside from day one — business sites and e-commerce stores.';
-  if(/salam|hello|hi\b/.test(q))return 'Wa-Alaikum-Assalam! Website, Android app, chatbot or SEO — what can I help with?';
-  if(/contact|email|hire/.test(q))return 'Use the contact page or email hello@moaviaseo.com — reply within 24 hours.';
-  return 'Understood. For a proper answer, send the contact form — Moavia replies personally within 24 hours. Or ask about: website, Android, chatbot, SEO.';}
-form.addEventListener('submit',function(e){e.preventDefault();
-  var q=input.value.trim();if(!q)return;addMsg(q,'user');input.value='';
-  var t=addMsg('…','bot');
-  setTimeout(function(){t.textContent=answer(q);log.scrollTop=log.scrollHeight;},800);});
 })();

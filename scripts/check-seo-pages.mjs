@@ -27,15 +27,15 @@ check(effectJs.includes("prefers-reduced-motion: reduce"), 'cursor must respect 
 const visualCss=read('portfolio-premium.css');
 check(visualCss.includes('prefers-reduced-motion:reduce'),'portfolio transitions must respect reduced motion');
 check(visualCss.includes('.premium-hero') && visualCss.includes('.premium-skills-grid'),'portfolio visual system missing');
-check(root.includes('href="/preview-home.css?v=20261216f"'),'homepage preview stylesheet missing');
+check(root.includes('href="/preview-home.css?v=20261216g"'),'homepage preview stylesheet missing');
 check(effectJs.includes("pointerType !== 'mouse'"), 'cursor must ignore touch input');
 check(effectJs.includes("pointer-events: none") || effectCss.includes('pointer-events: none'), 'cursor must not intercept clicks');
 check(!effectCss.includes('cursor: none'), 'native cursor must remain accessible');
-check(root.includes('src="/preview-home.js?v=20261216f"'), 'preview animation pack missing on homepage');
+check(root.includes('src="/preview-home.js?v=20261216g"'), 'preview animation pack missing on homepage');
 check(!read('theme.css').includes('data-theme="dark"'), 'dark mode must stay removed (remake decision)');
 check(read('theme.css').includes('#F7F3EA') && read('theme.css').includes('#20241D') && read('theme.css').includes('#8A6D1F'), 'bone/olive/ochre palette missing');
 check(read('preview-home.js').includes('prefers-reduced-motion') && read('preview-pack.js').includes('prefers-reduced-motion'), 'preview animations must respect reduced motion');
-check(read('preview-pack.js').includes('Demo'), 'AI assistant widget must be labelled demo');
+check(!/chat-widget|chat-btn|chat-panel|AI Assistant Demo/.test(read('preview-pack.js')+read('preview-home.js')+read('preview-pack.css')+read('preview-home.css')), 'AI assistant widget must stay removed');
 check(read('preview-home.css').includes('.footer-big') && read('preview-home.css').includes('.badge-rot') && read('preview-home.js').includes('three@0.160.0'), 'preview-exact homepage features missing (footer-big/badge/globe)');
 check(!/islamabad|pakistan/i.test(read('preview-home.js')+read('preview-pack.js')), 'removed location words in preview packs');
 
@@ -85,7 +85,7 @@ for(const route of routes){
  check(html.includes('href="/hire-me/">Services</a>'),'Services link missing: '+route);
  check(html.includes('src="/cursor-effect.js"') && html.includes('href="/cursor-effect.css"'),'cursor missing on page: '+route);
  check(html.includes('src="/theme-init.js"') && html.includes('href="/theme.css"') && html.includes('src="/theme-switcher.js"'),'theme support missing on page: '+route);
- check(html.includes('src="/preview-pack.js?v=20261216f"') && html.includes('href="/preview-pack.css?v=20261216f"'),'preview inner pack missing on page: '+route);
+ check(html.includes('src="/preview-pack.js?v=20261216g"') && html.includes('href="/preview-pack.css?v=20261216g"'),'preview inner pack missing on page: '+route);
  check(!/islamabad|pakistan/i.test(html),'removed location words on page: '+route);
  if(route==='/projects/') {
   check(!html.includes('href="/projects/ranknova/"'),'RankNova must be hidden from the project directory');
