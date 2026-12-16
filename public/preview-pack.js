@@ -27,8 +27,16 @@
   }
   // Reveal targets: preview inner pages mark sections .reveal
   document.querySelectorAll('main section, main > .wrap > section').forEach(function (s) { s.classList.add('reveal'); });
-  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('in'); }); }, { threshold: .12 });
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('.reveal').forEach(function (n) { io.observe(n); });
+  // Failsafe: anything in/above view becomes visible even if IO/CDN/anchor
+  // jump misbehaves — sections must never stay stuck at opacity 0.
+  function revealInView() { document.querySelectorAll('.reveal:not(.in)').forEach(function (n) {
+    var r = n.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) n.classList.add('in'); }); }
+  revealInView();
+  addEventListener('scroll', revealInView, { passive: true });
+  addEventListener('hashchange', function () { setTimeout(revealInView, 60); setTimeout(revealInView, 600); });
+  var rn = 0, riv = setInterval(function () { revealInView(); if (++rn > 24) clearInterval(riv); }, 500);
   if (reduced) {
     document.getElementById('loader').classList.add('done');
     document.querySelectorAll('.reveal').forEach(function (n) { n.classList.add('in'); });
@@ -51,7 +59,15 @@
           if (window.ScrollTrigger) lenis.on('scroll', ScrollTrigger.update); }
         if (window.gsap && window.ScrollTrigger) { gsap.registerPlugin(ScrollTrigger);
           gsap.from('header', { y: -70, opacity: 0, duration: .8, ease: 'power3.out' });
-          document.querySelectorAll('h2').forEach(function (h) { gsap.from(h, { y: 56, opacity: 0, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 88%' } }); });
+          document.querySelectorAll('h2').forEach(function (h) {
+            var tween = gsap.from(h, { y: 56, opacity: 0, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 88%', once: true } });
+            // IO + timeout failsafe so headings never stay invisible.
+            if ('IntersectionObserver' in window) { var io2 = new IntersectionObserver(function (es) {
+              es.forEach(function (e) { if (e.isIntersecting) { tween.play(); io2.disconnect(); } }); },
+              { threshold: 0, rootMargin: '0px 0px -10% 0px' }); io2.observe(h); }
+            setTimeout(function () { var r = h.getBoundingClientRect();
+              if (r.top < innerHeight && r.bottom > 0) tween.progress(1); }, 3500);
+          });
           var trackEl = document.querySelector('.marquee-track');
           if (trackEl) ScrollTrigger.create({ onUpdate: function (self) { var v = Math.min(Math.abs(self.getVelocity()) / 220, 4); trackEl.style.animationDuration = (26 / (1 + v)) + 's'; } });
         }

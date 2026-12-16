@@ -6,7 +6,26 @@ var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function load(src){return new Promise(function(res){var done=false;function fin(){if(!done){done=true;res()}}var s=document.createElement('script');s.src=src;s.onload=fin;s.onerror=fin;setTimeout(fin,1500);document.head.appendChild(s)})}
 function ready(){return document.querySelector('.hero')&&document.getElementById('loader')}
 function clearLoader(){var l=document.getElementById('loader');if(l){l.classList.add('done');setTimeout(function(){l.style.display='none'},1000)}}
+function revealInView(){
+ document.querySelectorAll('.reveal:not(.in)').forEach(function(e){
+  var r=e.getBoundingClientRect();
+  if(r.top<innerHeight&&r.bottom>0)e.classList.add('in')})}
+function armReveal(){
+ // Reveal must never depend on GSAP/CDN: IO now, plus in-view failsafe on
+ // scroll/hash/interval so anchor jumps cannot leave sections invisible.
+ if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+   if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},
+   {threshold:0,rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal').forEach(function(e){io.observe(e)});
+ }else{document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('in')})}
+ revealInView();
+ addEventListener('scroll',revealInView,{passive:true});
+ addEventListener('hashchange',function(){setTimeout(revealInView,60);setTimeout(revealInView,600)});
+ var n=0,iv=setInterval(function(){revealInView();if(++n>24)clearInterval(iv)},500);
+}
 function start(){
+ armReveal();
  // Preloader runs immediately, independent of CDN/animation code, with hard failsafe.
  (function(){var n=0,el=document.getElementById('lpct');
   var iv=setInterval(function(){n+=Math.ceil(Math.random()*14);if(n>=100){n=100;clearInterval(iv);setTimeout(clearLoader,200)}if(el)el.textContent=n+'%'},70);
@@ -24,8 +43,7 @@ function start(){
 }
 function main(){
 
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.12});
-document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+// .reveal IO + failsafe armed in start() before CDN loads (armReveal).
 
 
 // scroll progress + cursor glow
@@ -64,25 +82,41 @@ if(window.gsap && window.ScrollTrigger){
  scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
  gsap.to('.bigword',{x:-160,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
  gsap.to('.badge-rot',{y:90,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
+ // Scroll-triggered entrances with IO + in-view failsafe: if ScrollTrigger
+ // misses (anchor jump, pin offsets, CDN timing) the tween still plays, and
+ // anything already in view is forced to its end state — never stuck at 0.
+ function scrollFrom(targets,vars,trigger,start){
+  vars.scrollTrigger={trigger:trigger,start:start,once:true};
+  var tween=gsap.from(targets,vars);
+  var trigEl=typeof trigger==='string'?document.querySelector(trigger):trigger;
+  function ensure(force){
+   if(!trigEl||tween.progress()>=1)return;
+   var r=trigEl.getBoundingClientRect();
+   if(r.top<innerHeight&&r.bottom>0){if(force)tween.progress(1);else tween.play()}}
+  if(trigEl&&'IntersectionObserver' in window){
+   var io2=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){ensure(false);io2.disconnect()}})},{threshold:0,rootMargin:'0px 0px -10% 0px'});
+   io2.observe(trigEl)}
+  addEventListener('hashchange',function(){setTimeout(function(){ensure(true)},700)});
+  setTimeout(function(){ensure(true)},3500);
+  return tween}
  // Section headings rise with clip
  document.querySelectorAll('section h2').forEach(h=>{
- gsap.from(h,{y:60,opacity:0,duration:.9,ease:'power3.out',
- scrollTrigger:{trigger:h,start:'top 86%'}});
+ scrollFrom(h,{y:60,opacity:0,duration:.9,ease:'power3.out'},h,'top 86%');
  });
  // Service rows slide in one by one, slight 3D
- gsap.from('.row',{x:-90,opacity:0,rotationY:8,stagger:.14,duration:.85,ease:'power3.out',
- scrollTrigger:{trigger:'.services',start:'top 82%'}});
+ scrollFrom('.row',{x:-90,opacity:0,rotationY:8,stagger:.14,duration:.85,ease:'power3.out'},'.services','top 82%');
  // Work cards flip up in 3D stagger
- gsap.from('.card',{y:90,opacity:0,rotationX:38,stagger:.13,duration:.9,ease:'power3.out',
- scrollTrigger:{trigger:'.cards',start:'top 85%'}});
+ scrollFrom('.card',{y:90,opacity:0,rotationX:38,stagger:.13,duration:.9,ease:'power3.out'},'.cards','top 85%');
  // Process + blog cards pop with rotation
- gsap.from('.step',{y:70,opacity:0,rotation:-3,stagger:.12,duration:.8,ease:'back.out(1.6)',
- scrollTrigger:{trigger:'.process',start:'top 85%'}});
- gsap.from('.post',{y:70,opacity:0,stagger:.13,duration:.8,ease:'power3.out',
- scrollTrigger:{trigger:'.blog',start:'top 86%'}});
+ scrollFrom('.step',{y:70,opacity:0,rotation:-3,stagger:.12,duration:.8,ease:'back.out(1.6)'},'.process','top 85%');
+ scrollFrom('.post',{y:70,opacity:0,stagger:.13,duration:.8,ease:'power3.out'},'.blog','top 86%');
  // FAQ rows fade-slide
- gsap.from('.faq details',{x:60,opacity:0,stagger:.1,duration:.7,ease:'power2.out',
- scrollTrigger:{trigger:'.faq',start:'top 82%'}});
+ scrollFrom('.faq details',{x:60,opacity:0,stagger:.1,duration:.7,ease:'power2.out'},'.faq','top 82%');
+ // About / why / contact blocks (reveal sections without group tweens)
+ scrollFrom('.about-grid > *',{y:50,opacity:0,stagger:.12,duration:.8,ease:'power3.out'},'#about','top 85%');
+ scrollFrom('.why table tr, .why .stack span',{y:24,opacity:0,stagger:.05,duration:.55,ease:'power2.out'},'.why','top 85%');
+ scrollFrom('.contact > *',{y:50,opacity:0,stagger:.12,duration:.8,ease:'power3.out'},'#contact','top 85%');
  // Marquee speeds up with scroll velocity
  const track=document.querySelector('.marquee-track');
  if(track){let base=26;ScrollTrigger.create({onUpdate:self=>{const v=Math.min(Math.abs(self.getVelocity())/220,4);track.style.animationDuration=(base/(1+v))+'s'}})}
@@ -157,8 +191,10 @@ if(window.Lenis){const lenis=new Lenis({duration:1.25,smoothWheel:true});
  setTimeout(cycle,2200)})();
 // Footer giant name fills letter by letter on scroll into view
 if(window.gsap&&window.ScrollTrigger){
- gsap.from('.footer-big',{y:90,opacity:0,letterSpacing:'0.35em',duration:1.2,ease:'power3.out',
- scrollTrigger:{trigger:'.footer-big',start:'top 92%'}});
+ var fbTween=gsap.from('.footer-big',{y:90,opacity:0,letterSpacing:'0.35em',duration:1.2,ease:'power3.out',
+ scrollTrigger:{trigger:'.footer-big',start:'top 92%',once:true}});
+ setTimeout(function(){var fb=document.querySelector('.footer-big');
+  if(fb&&fb.getBoundingClientRect().top<innerHeight)fbTween.progress(1)},3500);
  // Process steps stack like cards while scrolling
  document.querySelectorAll('.step').forEach((s,i)=>{
  gsap.to(s,{scale:1-i*.03,filter:'brightness('+(1-i*.07)+')',ease:'none',
