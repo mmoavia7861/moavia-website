@@ -7,21 +7,21 @@ const websites=JSON.parse(readFileSync(join(process.cwd(),'src/data/githubProjec
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const json=s=>JSON.stringify(s).replace(/</g,'\\u003c');
 const canonical=path=>origin+path;
-const image=origin+'/social-preview.png';
+const image=origin+'/og-projects.png';
 const thumb=item=>'/project-captures/'+item.id+'.jpg';
 const fallback=url=>'https://s.wordpress.com/mshots/v1/'+encodeURIComponent(url)+'?w=960';
 const nav='<nav aria-label="Main navigation"><a href="/web-development/">Web</a><a href="/android-development/">Android</a><a href="/ai-automations/">AI</a><a href="/hire-me/">Services</a><a href="/projects/" aria-current="page">Projects</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav>';
 const foot='<footer><div class="wrap"><div><strong>Moavia Hassan</strong><p>Web Development · SEO Services · App Projects</p></div><div><a href="/hire-me/">Services</a> · <a href="/projects/">Projects</a> · <a href="/privacy-policy/">Privacy</a> · <a href="/contact/">Contact</a></div></div></footer>';
 const sep='<div class="wrap"><p class="project-note projects-trust-note"><strong>Portfolio transparency:</strong> These are published personal projects and design prototypes, not verified paid-client case studies or evidence of traffic, rankings or revenue. The Android starter is source code, not a released app.</p></div>';
-function head(path,title,description,entity,crumbs) {
+function head(path,title,description,entity,crumbs,og=image) {
  const url=canonical(path);
  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
  +'<title>'+esc(title)+'</title><meta name="description" content="'+esc(description)+'">'
  +'<meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="'+esc(url)+'">'
  +'<meta property="og:type" content="website"><meta property="og:site_name" content="Moavia Hassan">'
  +'<meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(description)+'">'
- +'<meta property="og:url" content="'+esc(url)+'"><meta property="og:image" content="'+image+'"><meta property="og:image:alt" content="Moavia Hassan web development and app project portfolio banner"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
- +'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(title)+'"><meta name="twitter:description" content="'+esc(description)+'"><meta name="twitter:image" content="'+image+'">'
+ +'<meta property="og:url" content="'+esc(url)+'"><meta property="og:image" content="'+og+'"><meta property="og:image:alt" content="Moavia Hassan web development and app project portfolio banner"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+ +'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(title)+'"><meta name="twitter:description" content="'+esc(description)+'"><meta name="twitter:image" content="'+og+'">'
  +'<link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'
  +'<link rel="stylesheet" href="/seo/pages.css"><link rel="stylesheet" href="/projects/projects.css"><script src="/web-showcase.js" defer></script>'
  +'<script type="application/ld+json">'+json({'@context':'https://schema.org','@graph':[entity,{'@type':'BreadcrumbList',itemListElement:crumbs}]})+'</script></head><body class="project-case-study-page">'
@@ -117,14 +117,14 @@ const paths=[directory];
 for(const w of websites){
  const path='/projects/'+w.id+'/',url=canonical(path),
  title=w.title+' | Portfolio | Moavia Hassan',
- desc=w.description+' Read the problem, portfolio role, technology and source-visible outcomes.';
+ desc=({'ranknova':'RankNova is a public SEO utilities demo with page audit, meta tag and structured-data tools. See the problem, my role, stack and source-visible results.','dark-agency':'A dark-theme one-page website concept for a digital marketing brand, built as a design prototype. See the brief, my role, stack and honest verification notes.','agency-multipage':'A multi-page static website concept exploring service-page information architecture. See the brief, my role, technology stack and source-visible outcomes here.','umm-e-aiman':'Umm-E-Aiman is a publicly linked portal prototype with institute and girls-hostel information flows. See the brief, my role, stack and verification notes.','toolscresta':'ToolsCresta is an online utilities platform with document, image and everyday productivity tools. See the brief, my role, stack and live project links here.','draliwellness':'Dr. Ali Hassan Health & Wellness is an e-commerce website with product-focused pages and a store experience. See the brief, role, stack and project links.','moavia-app':'Moavia SEO Pro Android starter in Kotlin and Jetpack Compose. Honest source-only prototype: see what the code includes, my role and verification notes here.','mealverse':'MealVerse is a Kotlin and Jetpack Compose food-ordering app codebase with customer and shopkeeper flows. See the brief, my role, stack and source links.'}[w.id]||w.description);
  const entity=w.kind==='android'
   ? {'@type':'SoftwareSourceCode',name:w.title,url,description:desc,codeRepository:w.repo,programmingLanguage:'Kotlin',
     creator:{'@type':'Person',name:'Moavia Hassan',url:origin+'/about/'},about:w.problem}
   : {'@type':'CreativeWork',name:w.title,url,description:desc,creator:{'@type':'Person',name:'Moavia Hassan',url:origin+'/about/'},isBasedOn:w.repo,
     about:w.problem};
  const list=(arr)=>'<ul>'+arr.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
- const body=head(path,title,desc,entity,breadcrumbs(path))
+ const body=head(path,title,desc,entity,breadcrumbs(path),origin+'/og-project-'+w.id+'.png')
  +'<main><div class="wrap subnav"><a href="/">Home</a> / <a href="/projects/">Projects</a> / '+esc(w.title)+'</div>'
  +'<div class="hero"><div class="wrap"><span class="pill">'+esc(w.category)+'</span><h1>'+esc(w.title)+'</h1><p>'+esc(w.description)+'</p></div></div>'
  +'<div class="wrap project-layout"><section class="project-main"><h2>'+(w.kind==='android'?'Source-based app illustration':'Project screenshot')+'</h2>'+snapshot(w)

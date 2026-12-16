@@ -36,7 +36,7 @@ summary::after{content:"+";position:absolute;right:6px;top:0;font-size:28px;colo
 details[open] summary::after{transform:rotate(225deg)}
 details p{animation:faqin.55s ease}
 @keyframes faqin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
-#totop{position:fixed;right:24px;bottom:24px;width:56px;height:56px;border-radius:50%;background:#20241d;color:#f7f3ea;border:0;font-size:22px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(20px);transition:.4s;z-index:90;box-shadow:0 16px 34px rgba(32,36,29,.35)}
+#totop{position:fixed;right:24px;bottom:92px;width:56px;height:56px;border-radius:50%;background:#20241d;color:#f7f3ea;border:0;font-size:22px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(20px);transition:.4s;z-index:90;box-shadow:0 16px 34px rgba(32,36,29,.35)}
 #totop.show{opacity:1;pointer-events:auto;transform:none}
 #wipe{position:fixed;inset:0;background:#20241d;z-index:190;transform:scaleY(0);pointer-events:none;display:grid;place-items:center;color:#f7f3ea;font-family:Georgia,serif;font-size:38px}
 .menu a{position:relative}.menu a::after{content:"";position:absolute;left:0;bottom:-6px;height:2px;width:0;background:var(--ochre);transition:width.3s}
@@ -46,7 +46,7 @@ details p{animation:faqin.55s ease}
 .card{position:relative;overflow:hidden}
 .card::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;background:linear-gradient(105deg,transparent,rgba(247,243,234,.22),transparent);transform:skewX(-18deg);transition:left.7s ease}
 .card:hover::after{left:130%}
-.footer-big{font-family:Georgia,serif;font-size:clamp(64px,11vw,170px);line-height:.95;text-align:center;padding:40px 10px 6px;color:transparent;-webkit-text-stroke:1.5px rgba(92,107,60,.6);transition:color 1s}
+.footer-big{font-family:Georgia,serif;font-size:clamp(56px,9.5vw,150px);line-height:.95;text-align:center;padding:40px 24px 6px;max-width:100%;overflow:hidden;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px rgba(92,107,60,.6);transition:color 1s}
 .footer-big:hover{color:#20241d}
 .typing-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#d9b45c;margin-right:4px;animation:tblink 1.1s infinite}
 .typing-dot:nth-child(2){animation-delay:.18s}.typing-dot:nth-child(3){animation-delay:.36s}
@@ -60,7 +60,7 @@ body{transition:background-color 1s ease}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}}
 h1.word{cursor:default;transition:color.3s}
 h1.word:hover{color:var(--tan)}
-#totop{position:fixed;right:24px;bottom:24px;width:56px;height:56px;border-radius:50%;background:#20241d;color:#f7f3ea;border:0;font-size:22px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(20px);transition:.4s;z-index:90;box-shadow:0 16px 34px rgba(32,36,29,.35)}
+#totop{position:fixed;right:24px;bottom:92px;width:56px;height:56px;border-radius:50%;background:#20241d;color:#f7f3ea;border:0;font-size:22px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(20px);transition:.4s;z-index:90;box-shadow:0 16px 34px rgba(32,36,29,.35)}
 #totop.show{opacity:1;pointer-events:auto;transform:none}
 #totop:hover{background:var(--tan);transform:translateY(-5px)}
 .burst{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:160}

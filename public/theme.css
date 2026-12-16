@@ -31,3 +31,8 @@ input,textarea,select{background:#FFFDF6!important;color:var(--ink-olive)!import
 input:focus,textarea:focus,select:focus{outline:2px solid var(--ochre)}
 :focus-visible{outline:3px solid var(--ochre)!important;outline-offset:3px}
 ::selection{background:#D9B45C;color:#20241D}
+
+/* solid header: no ghosting over dark sections */
+header,.premium-header{background:#F7F3EA!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.footer-big{font-size:clamp(56px,9.5vw,150px)!important;padding-left:24px;padding-right:24px;max-width:100%;overflow:hidden;white-space:nowrap}
+#totop{bottom:92px!important}

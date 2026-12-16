@@ -142,9 +142,9 @@ function layout(info,inner){
   +'<meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="'+esc(url)+'">'
   +'<meta property="og:site_name" content="Moavia Hassan"><meta property="og:type" content="'+(article?'article':'website')+'">'
   +'<meta property="og:title" content="'+esc(info.name)+'"><meta property="og:description" content="'+esc(info.desc)+'">'
-  +'<meta property="og:url" content="'+esc(url)+'"><meta property="og:image" content="'+host+'/social-preview.png">'
+  +'<meta property="og:url" content="'+esc(url)+'"><meta property="og:image" content="'+host+(info.path==='/about/'?'/og-about.png':info.path.startsWith('/blog/')?'/og-blog.png':'/og-home.png')+'">'
   +'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-   +'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(info.name)+'"><meta name="twitter:description" content="'+esc(info.desc)+'"><meta name="twitter:image" content="'+host+'/social-preview.png">'
+   +'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(info.name)+'"><meta name="twitter:description" content="'+esc(info.desc)+'"><meta name="twitter:image" content="'+host+(info.path==='/about/'?'/og-about.png':info.path.startsWith('/blog/')?'/og-blog.png':'/og-home.png')+'">'
   +'<link rel="stylesheet" href="/seo/pages.css">'+(about?'<link rel="stylesheet" href="/about-profile.css">':'')
   +'<link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><link rel="stylesheet" href="/blog/editorial.css"><script type="application/ld+json">'+json+'</script></head><body'+(about?' class="about-profile-page"':'')+'>'
   +'<header><div class="wrap"><a class="brand" href="/"><img src="/site-logo.png" alt="Moavia Hassan logo" width="42" height="42">Moavia Hassan</a>'+commonLinks+'</div></header>'
@@ -165,7 +165,7 @@ for(const p of content){
  const inner=p.path==='/about/'?aboutProfileContent()
    :p.sections.map(([heading,...paragraphs])=>'<section><h2>'+esc(heading)+'</h2>'+paragraphs.map(par).join('')+'</section>').join('')
     +'<section class="card"><h2>Related pages</h2><ul class="clean">'+p.extra.map(([title,url])=>'<li>'+a(url,title)+'</li>').join('')+'</ul></section>';
-  save(p.path,layout({path:p.path,name:p.name,seoTitle:p.title,desc:p.intro,intro:p.intro,topic:'About and policies'},inner));
+  save(p.path,layout({path:p.path,name:p.name,seoTitle:p.title,desc:p.path==='/privacy-policy/'?'How moaviaseo.com processes enquiry, newsletter, analytics and hosting information, and how to request correction or deletion of your submitted details.':p.intro,intro:p.intro,topic:'About and policies'},inner));
 }
 for(const p of articles){
  const path='/blog/'+p.slug+'/';
@@ -178,7 +178,7 @@ for(const p of articles){
 const indexBody='<section><h2>Explore practical articles</h2><p>These are independent educational notes about SEO, web tools and related technical topics. They are not client case studies or advertisements for paid campaign-management services.</p><div class="cards">'+articles.map(p=>
  '<article class="card"><span class="pill">'+esc(p.topic)+'</span><h2><a href="/blog/'+esc(p.slug)+'/">'+esc(p.name)+'</a></h2><p>'+esc(p.desc)+'</p><p class="note">Published '+(p.published?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(p.published+'T12:00:00Z')):dateText)+'</p><a href="/blog/'+esc(p.slug)+'/">Read full article</a></article>').join('')+'</div></section>'
  +'<section><h2>More detailed guides</h2><p>'+a('/guides/technical-seo-checklist/','Technical SEO checklist')+' · '+a('/guides/seo-aeo-geo-explained/','SEO vs AEO vs GEO')+'</p></section>';
-save('/blog/',layout({path:'/blog/',name:'SEO & Web Projects Blog',desc:'Practical articles about technical SEO, online tools, websites and local search.',intro:'Learn how to make a website discoverable, usable and measurable with practical explanations grounded in original platform documentation.',topic:'SEO learning hub'},indexBody));
+save('/blog/',layout({path:'/blog/',name:'SEO & Web Projects Blog',desc:'Practical articles on technical SEO, AEO, GEO, websites and AI-assisted development, grounded in original platform documentation and real project experience.',intro:'Learn how to make a website discoverable, usable and measurable with practical explanations grounded in original platform documentation.',topic:'SEO learning hub'},indexBody));
 let sitemap=readFileSync(join(root,'sitemap.xml'),'utf8');
 if(!sitemap.includes('</urlset>'))throw new Error('Core XML sitemap must run first');
 for(const path of allPaths)if(sitemap.includes('<loc>'+host+path+'</loc>'))throw new Error('Duplicate sitemap URL: '+path);

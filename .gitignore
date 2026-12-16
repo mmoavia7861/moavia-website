@@ -40,3 +40,7 @@ tmp-uploads/
 /public/projects/ranknova/
 /public/projects/toolscresta/
 /public/projects/umm-e-aiman/
+
+# Build-generated OG images
+/public/og-*.png
+/public/social-preview.png

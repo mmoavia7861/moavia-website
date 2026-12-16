@@ -7,7 +7,7 @@ export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
     build: {
-      sourcemap: true, // let Lighthouse identify actual JavaScript errors; not fetched by ordinary visitors
+      sourcemap: false, // no deployed sourcemaps (dead weight)
       cssCodeSplit: true,
       rollupOptions: {
         input: {

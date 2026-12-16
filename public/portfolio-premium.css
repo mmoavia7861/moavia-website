@@ -20,7 +20,7 @@
 .portfolio-home .premium-skip-link:focus{top:12px}
 .portfolio-home .premium-header{
   position:sticky;top:0;z-index:45;background:rgba(255,255,255,.95);
-  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  backdrop-filter:none;
   border-bottom:1px solid rgba(27,43,72,.085);
   box-shadow:0 3px 22px rgba(16,26,45,.025);
 }
@@ -371,7 +371,7 @@ body.portfolio-detail-page footer,body.project-case-study-page footer{margin-top
    flat colours (no neon or purple-blue gradients), heavy motion via
    remake-animations.js with a performance budget. */
 .portfolio-home{background:#F7F3EA!important;color:#20241D}
-.premium-header{background:rgba(247,243,234,.94)!important;border-bottom:1px solid #DDD3BD;backdrop-filter:blur(10px)}
+.premium-header{background:#f7f3ea!important;border-bottom:1px solid #DDD3BD;backdrop-filter:none}
 .premium-brand{color:#20241D;font-family:Georgia,serif;font-size:24px}
 .premium-brand em{color:#8A6D1F}
 .premium-desktop-nav a{color:#5A6055}.premium-desktop-nav a:hover{color:#20241D}

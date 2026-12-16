@@ -27,11 +27,11 @@ check(effectJs.includes("prefers-reduced-motion: reduce"), 'cursor must respect 
 const visualCss=read('portfolio-premium.css');
 check(visualCss.includes('prefers-reduced-motion:reduce'),'portfolio transitions must respect reduced motion');
 check(visualCss.includes('.premium-hero') && visualCss.includes('.premium-skills-grid'),'portfolio visual system missing');
-check(root.includes('href="/preview-home.css?v=20261216j"'),'homepage preview stylesheet missing');
+check(root.includes('href="/preview-home.css?v=20261217a"'),'homepage preview stylesheet missing');
 check(effectJs.includes("pointerType !== 'mouse'"), 'cursor must ignore touch input');
 check(effectJs.includes("pointer-events: none") || effectCss.includes('pointer-events: none'), 'cursor must not intercept clicks');
 check(!effectCss.includes('cursor: none'), 'native cursor must remain accessible');
-check(root.includes('src="/preview-home.js?v=20261216j"'), 'preview animation pack missing on homepage');
+check(root.includes('src="/preview-home.js?v=20261217a"'), 'preview animation pack missing on homepage');
 check(!read('theme.css').includes('data-theme="dark"'), 'dark mode must stay removed (remake decision)');
 check(read('theme.css').includes('#F7F3EA') && read('theme.css').includes('#20241D') && read('theme.css').includes('#8A6D1F'), 'bone/olive/ochre palette missing');
 check(read('preview-home.js').includes('prefers-reduced-motion') && read('preview-pack.js').includes('prefers-reduced-motion'), 'preview animations must respect reduced motion');
@@ -40,6 +40,9 @@ check(read('preview-home.css').includes('.footer-big') && read('preview-home.css
 check(!/islamabad|pakistan/i.test(read('preview-home.js')+read('preview-pack.js')), 'removed location words in preview packs');
 
 check(read('robots.txt').includes('Sitemap: '+base+'/sitemap.xml'),'missing sitemap rule');
+for(const og of ['og-home.png','og-web.png','og-android.png','og-ai.png','og-seo.png','og-projects.png','og-blog.png','og-contact.png','og-about.png','og-guides.png','og-project-mealverse.png','og-project-toolscresta.png']){const b=readFileSync(join(dist,og));check(b.readUInt32BE(16)===1200&&b.readUInt32BE(20)===630,'OG not 1200x630: '+og);}
+check(existsSync(join(dist,'inner-bundle.css'))&&existsSync(join(dist,'inner-bundle.js')),'inner bundle missing');
+check(!existsSync(join(dist,'assets/aistudio/ChatGPT_Image_Apr_12__2026__04_13_21_PM_7c49c572.png')),'unused PNG must not deploy');
 const social=readFileSync(join(dist,'social-preview.png'));
 check(social.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')),'social image not PNG');
 check(social.readUInt32BE(16)===1200&&social.readUInt32BE(20)===630,'social image not 1200x630');
@@ -59,7 +62,7 @@ check(readFileSync(join(process.cwd(),'src/data/githubProjects.json'),'utf8').in
 check(existsSync(join(dist,'moavia-hassan-portrait.webp')),'Professional photo asset missing');
 check(!root.includes('Moavia SEO Pro'),'old agency branding still in homepage');
 check(root.includes('name="twitter:card"'),'homepage twitter card missing');
-check(root.includes('https://moaviaseo.com/social-preview.png'),'homepage social image missing');
+check(root.includes('https://moaviaseo.com/og-home.png'),'homepage OG image missing');
 check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes('href="/about/"'),'homepage About link must open About page');
 check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes('href="/contact/"'),'homepage Contact link must open Contact page');
 check(!root.includes('moaviahassan124@gmail.com'),'legacy personal email should not appear on public homepage');
@@ -83,9 +86,8 @@ for(const route of routes){
  const html=readFileSync(f,'utf8');
  check(html.includes('href="'+base+route+'"'),'canonical missing: '+route);
  check(html.includes('href="/hire-me/">Services</a>'),'Services link missing: '+route);
- check(html.includes('src="/cursor-effect.js"') && html.includes('href="/cursor-effect.css"'),'cursor missing on page: '+route);
- check(html.includes('src="/theme-init.js"') && html.includes('href="/theme.css"') && html.includes('src="/theme-switcher.js"'),'theme support missing on page: '+route);
- check(html.includes('src="/preview-pack.js?v=20261216j"') && html.includes('href="/preview-pack.css?v=20261216j"'),'preview inner pack missing on page: '+route);
+ check(html.includes('src="/theme-init.js"'),'theme init missing on page: '+route);
+ check(html.includes('src="/inner-bundle.js?v=20261217a"') && html.includes('href="/inner-bundle.css?v=20261217a"'),'bundled inner pack missing on page: '+route);
  check(!/islamabad|pakistan/i.test(html),'removed location words on page: '+route);
  if(route==='/projects/') {
   check(!html.includes('href="/projects/ranknova/"'),'RankNova must be hidden from the project directory');
@@ -132,10 +134,10 @@ for(const route of routes){
  check(!/islamabad|pakistan/i.test(html),'removed location words must not appear on page: '+route);
  check(!/\$\s?\d[\d,]*/.test(html),'no prices may appear on page: '+route);
  check((html.match(/<h1(?:\s[^>]*)?>/g)||[]).length===1 && html.includes('</h1>'),'page H1 missing or duplicated: '+route);
- check(html.includes('<meta name="description"'),'description missing: '+route);
+ const dm=html.match(/<meta name="description" content="([^"]*)"/);check(dm&&dm[1].length>=70&&dm[1].length<=165,'meta description length '+ (dm?dm[1].length:0) +' on '+route);
  check(html.includes('application/ld+json'),'schema missing: '+route);
  check(html.includes('property="og:image"'),'social preview image missing: '+route);
- check(html.includes('https://moaviaseo.com/social-preview.png'),'social preview URL missing: '+route);
+ check(/https:\/\/moaviaseo\.com\/og-[a-z-]+\.png/.test(html),'per-page OG image missing: '+route);
  check(html.includes('content="1200"')&&html.includes('content="630"'),'social preview dimensions missing: '+route);
  check(html.includes('name="twitter:card"'),'Twitter card missing: '+route);
  check(sitemap.includes('<loc>'+base+route+'</loc>'),'sitemap missing: '+route);
@@ -175,7 +177,7 @@ for(const route of ['/web-development/','/android-development/','/ai-automations
 for(const route of ['/web-development/','/android-development/','/ai-automations/']) {
  const html=read(join(route.slice(1,-1),'index.html'));
  check(html.includes('portfolio-detail-page'),'portfolio layout marker missing on '+route);
- check(html.includes('portfolio-premium.css'),'premium stylesheet not loaded on '+route);
+ check(html.includes('inner-bundle.css'),'bundled premium stylesheet not loaded on '+route);
 }
 check(!existsSync(join(dist,'certificates','index.html')),'Certificates page must stay removed');
 check(!sitemap.includes('/certificates'),'Certificates must not be in sitemap');
