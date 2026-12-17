@@ -36,7 +36,7 @@ function page(path,title,description,body,kind){
  +'<script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,'\u003c')+'</script>'
  +'</head><body'+(isContact?' class="contact-premium-page"':(isHire?' class="hire-premium-page"':''))+'><header><div class="wrap"><a class="brand" href="/"><img src="/site-logo.png" width="42" height="42" alt="Moavia Hassan logo">Moavia Hassan</a>'
  +nav+'</div></header>'
- +'<main><div class="wrap subnav"><a href="/">Home</a> / '+(kind==='hire'?'Hire Me':'Contact')+'</div>'
+ +'<main><div class="wrap subnav"><a href="/">Home</a> / '+(kind==='hire'?'Hire Me':kind==='seo'?'SEO Services':'Contact')+'</div>'
  +(isHire?hireHero():(isContact?contactHero():'<div class="hero"><div class="wrap"><span class="pill">SEO · AEO · GEO Services Worldwide</span><h1>SEO Services That Help Customers Find You</h1><p>'+clean(description)+'</p><p><a href="/contact/">Start with a free discussion</a> · <a href="/guides/technical-seo-checklist/">Technical SEO checklist</a></p></div></div>'))
  +'<div class="wrap'+(isContact?' contact-premium-content':(isHire?' hire-premium-content':''))+'">'+body+'</div></main>'
  +'<footer><div class="wrap"><div><strong>Moavia Hassan</strong><p>worldwide</p></div>'
