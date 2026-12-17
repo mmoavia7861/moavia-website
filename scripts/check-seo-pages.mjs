@@ -54,7 +54,7 @@ check(root.includes('https://www.fiverr.com/moavia_seopro'),'Fiverr missing from
 check(root.includes('https://www.upwork.com/freelancers/~01c3735023b2f296fa'),'Upwork missing from homepage person schema');
 check(root.includes('mailto:hello@moaviaseo.com'),'public homepage must use verified domain email');
 check(root.includes('href="/hire-me/">Services</a>'),'homepage Services navigation missing');
-check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes("href: '/hire-me/'"),'React Services navigation missing');
+check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes("title: 'SEO · AEO · GEO', href: '/seo-services/'"),'homepage SEO card must link to SEO services');
 check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes('Web/App Projects'),'React projects branding missing');
 check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes('className="phone"') && readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes('badge-rot') && readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes('footer-big'),'preview-exact hero phone/badge/footer missing');
 check(readFileSync(join(process.cwd(),'src/App.tsx'),'utf8').includes('pv-menu-btn'),'accessible mobile navigation missing');

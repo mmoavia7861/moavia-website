@@ -21,7 +21,7 @@ const services = [
   { num: '01', title: 'Web Development', href: '/web-development/', text: 'Fast business and e-commerce websites for international clients, built to rank from day one.' },
   { num: '02', title: 'Android Apps', href: '/android-development/', text: 'Kotlin Android apps with real screens, honest labels and Play Store delivery.' },
   { num: '03', title: 'AI Automation', href: '/ai-automations/', text: 'WhatsApp AI chatbots and workflow automation that reply in seconds, day and night.' },
-  { num: '04', title: 'SEO · AEO · GEO', href: '/hire-me/', text: 'Visibility on Google, in featured answers and inside generative AI responses.' },
+  { num: '04', title: 'SEO · AEO · GEO', href: '/seo-services/', text: 'Visibility on Google, in featured answers and inside generative AI responses.' },
 ];
 
 const work = [

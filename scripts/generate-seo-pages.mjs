@@ -173,7 +173,7 @@ const pages = [
       ['Google: Generative AI search optimization', 'https://developers.google.com/search/docs/fundamentals/ai-optimization-guide'],
       ['Google: AI features and your website', 'https://developers.google.com/search/docs/appearance/ai-features']
     ],
-    related: ['/hire-me/', '/projects/', '/guides/technical-seo-checklist/']
+    related: ['/seo-services/', '/projects/', '/guides/technical-seo-checklist/']
   },
   {
     path: '/guides/technical-seo-checklist/', kind: 'guide',
@@ -200,7 +200,7 @@ const pages = [
       ['Google: SEO Starter Guide', 'https://developers.google.com/search/docs/fundamentals/seo-starter-guide'],
       ['PageSpeed Insights', 'https://pagespeed.web.dev/']
     ],
-    related: ['/hire-me/', '/guides/seo-aeo-geo-explained/', '/projects/']
+    related: ['/seo-services/', '/guides/seo-aeo-geo-explained/', '/projects/']
   }
 ].filter(page => page.kind === 'guide');
 
@@ -260,7 +260,7 @@ function renderPage(page) {
     '<article class="card"><h3>' + (i+1) + '. ' + clean(name) + '</h3><p>' + clean(detail) + '</p></article>').join('');
   const related = page.related.map((path) => {
     const p = pagesByUrl.get(path);
-    return '<li><a href="' + clean(path) + '">' + clean(p?.name || path) + '</a></li>';
+    const labels={'/seo-services/':'SEO Services','/hire-me/':'Hire Me','/projects/':'Projects'}; return '<li><a href="' + clean(path) + '">' + clean(p?.name || labels[path] || path) + '</a></li>';
   }).join('');
   const faqs = page.faqs.map(([q,a]) =>
     '<details><summary><h3>' + clean(q) + '</h3></summary><p>' + clean(a) + '</p></details>').join('');
@@ -309,7 +309,7 @@ function renderPage(page) {
     + '<a class="action" href="/contact/">Contact Moavia Hassan</a></section>'
     + '<p class="note">Working worldwide. Services are discussed case by case; search rankings, AI citations and advertising returns are not guaranteed.</p>'
     + '</div></main><footer><div class="wrap"><div><strong>Moavia Hassan</strong><br>worldwide</div>'
-    + '<div><a href="/">Homepage</a> · <a href="/hire-me/">Hire Me</a> · <a href="/projects/">Projects</a> · <a href="/blog/">Blog</a> · <a href="/about/">About</a> · <a href="/privacy-policy/">Privacy Policy</a> · <a href="/terms-and-conditions/">Terms</a></div>'
+    + '<div><a href="/">Homepage</a> · <a href="/seo-services/">SEO Services</a> · <a href="/hire-me/">Hire Me</a> · <a href="/projects/">Projects</a> · <a href="/blog/">Blog</a> · <a href="/about/">About</a> · <a href="/privacy-policy/">Privacy Policy</a> · <a href="/terms-and-conditions/">Terms</a></div>'
     + '<div>© 2026 Moavia Hassan</div></div></footer></body></html>\n';
 }
 

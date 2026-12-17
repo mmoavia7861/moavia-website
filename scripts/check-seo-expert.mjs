@@ -24,8 +24,9 @@ for (const u of urls) {
   for (const banned of ['Islamabad', 'Pakistan', 'wa.me', 'Certificates']) if (s.includes(banned)) fail(u + ' contains ' + banned);
   for (const href of new Set([...s.matchAll(/href="(\/[^"#?]*)"/g)].map(m => m[1]))) inbound[href] = (inbound[href] || 0) + 1;
 }
-for (const u of urls) if (u !== '/' && (inbound[u] || 0) < 2) fail(u + ' weak internal linking inbound=' + (inbound[u] || 0));
+for (const u of urls) if (u !== '/' && (inbound[u] || 0) < 3) fail(u + ' weak internal linking inbound=' + (inbound[u] || 0));
 for (const f of ['robots.txt', 'llms.txt']) if (!existsSync(join(dist, f))) fail('missing ' + f);
 if (!readFileSync(join(dist, 'robots.txt'), 'utf8').includes('GPTBot')) fail('robots AI crawler rules');
 if (!pages['/seo-services/']) fail('seo-services page missing from sitemap');
+if (!pages['/seo-services/'].includes('>Home</a> / SEO Services')) fail('seo-services breadcrumb');
 console.log('PASS: SEO expert guard — ' + urls.length + ' sitemap URLs, titles/descriptions/H1/canonical/schema/internal links OK.');
