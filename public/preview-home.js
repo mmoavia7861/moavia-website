@@ -6,10 +6,15 @@ var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function load(src){return new Promise(function(res){var done=false;function fin(){if(!done){done=true;res()}}var s=document.createElement('script');s.src=src;s.onload=fin;s.onerror=fin;setTimeout(fin,1500);document.head.appendChild(s)})}
 function ready(){return document.querySelector('.hero')&&document.getElementById('loader')}
 function clearLoader(){var l=document.getElementById('loader');if(l){l.classList.add('done');setTimeout(function(){l.style.display='none'},600)}}
+var __revealPending=null;
 function revealInView(){
- document.querySelectorAll('.reveal:not(.in)').forEach(function(e){
+ if(!__revealPending)__revealPending=[].slice.call(document.querySelectorAll('.reveal:not(.in)'));
+ if(!__revealPending.length)return;
+ __revealPending=__revealPending.filter(function(e){
+  if(e.classList.contains('in'))return false;
   var r=e.getBoundingClientRect();
-  if(r.top<innerHeight&&r.bottom>0)e.classList.add('in')})}
+  if(r.top<innerHeight&&r.bottom>0){e.classList.add('in');return false}
+  return true})}
 function armReveal(){
  // Reveal must never depend on GSAP/CDN: IO now, plus in-view failsafe on
  // scroll/hash/interval so anchor jumps cannot leave sections invisible.
@@ -29,18 +34,20 @@ function armReveal(){
 
 // Unconditional visibility failsafe: any animated element sitting in view
 // at near-zero opacity for >700ms is forced visible, GSAP state aside.
-var __seenAt=new WeakMap();
+var __seenAt=new WeakMap(),__fvList=null,__fvDone=new WeakSet();
 function forceVisibleInView(){
- var sel='.stack span,.step,.post,.row,.card,.faq details,.about-grid > *,.why table tr,.contact > *,section h2,.reveal';
- document.querySelectorAll(sel).forEach(function(e){
+ if(document.hidden)return;
+ if(!__fvList)__fvList=[].slice.call(document.querySelectorAll('.stack span,.step,.post,.row,.card,.faq details,.about-grid > *,.why table tr,.contact > *,section h2,.reveal'));
+ __fvList.forEach(function(e){
+  if(__fvDone.has(e))return;
   var r=e.getBoundingClientRect();
   if(r.bottom<=0||r.top>=innerHeight){__seenAt.delete(e);return}
   var op=parseFloat(getComputedStyle(e).opacity);
-  if(op>0.05){__seenAt.delete(e);return}
+  if(op>0.05){__seenAt.delete(e);__fvDone.add(e);return}
   var now=Date.now();
   if(!__seenAt.has(e)){__seenAt.set(e,now);return}
   if(now-__seenAt.get(e)>700){
-   e.classList.add('in');
+   e.classList.add('in');__fvDone.add(e);
    e.style.setProperty('opacity','1','important');
    e.style.setProperty('transform','none','important');
    e.style.setProperty('visibility','visible','important');
@@ -70,12 +77,13 @@ function splitManifesto(){
   var prog=Math.min(1,Math.max(0,(innerHeight*.9-r.top)/(r.height+innerHeight*.3)));
   var on=Math.max(1,Math.floor(prog*words.length));
   words.forEach(function(w,i){w.classList.toggle('on',i<on||w.classList.contains('hl'))})}
- addEventListener('scroll',function(){requestAnimationFrame(upd)},{passive:true});upd();
+ var manTick2=false;
+ addEventListener('scroll',function(){if(manTick2)return;manTick2=true;requestAnimationFrame(function(){manTick2=false;upd()})},{passive:true});upd();
 }
 function start(){
  armReveal();
  splitManifesto();
- setInterval(forceVisibleInView,350);
+ setInterval(forceVisibleInView,800);
  // Fast preloader: ~0.15s counter + slide, 1s hard failsafe, never blocks.
  (function(){var n=0,el=document.getElementById('lpct');
   var iv=setInterval(function(){n+=24+Math.ceil(Math.random()*14);if(n>=100){n=100;clearInterval(iv);clearLoader()}if(el)el.textContent=n+'%'},30);
@@ -107,7 +115,10 @@ let glowTick=false,gx=0,gy=0;
 addEventListener('mousemove',e=>{gx=e.clientX;gy=e.clientY;if(glowTick)return;glowTick=true;
  requestAnimationFrame(()=>{glowTick=false;if(glow)glow.style.transform=`translate(${gx}px,${gy}px) translate(-50%,-50%)`})},{passive:true});
 // 3D tilt: phone + cards follow the mouse
-function tilt(el,max){el.addEventListener('mousemove',e=>{const b=el.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;el.style.transform=`rotateY(${x*max}deg) rotateX(${-y*max}deg) translateY(-6px)`});el.addEventListener('mouseleave',()=>el.style.transform='')}
+function tilt(el,max){let b=null,tick=false,cx=0,cy=0;
+ el.addEventListener('mouseenter',()=>{b=el.getBoundingClientRect()});
+ el.addEventListener('mousemove',e=>{cx=e.clientX;cy=e.clientY;if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;if(!b)b=el.getBoundingClientRect();const x=(cx-b.left)/b.width-.5,y=(cy-b.top)/b.height-.5;el.style.transform=`rotateY(${x*max}deg) rotateX(${-y*max}deg) translateY(-6px)`})});
+ el.addEventListener('mouseleave',()=>{b=null;el.style.transform=''})}
 document.querySelectorAll('.card').forEach(c=>tilt(c,14));
 const phone=document.querySelector('.phone');
 if(phone){phone.style.animation='none';tilt(phone,22)}
@@ -127,7 +138,10 @@ document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('cl
  if(window.ScrollTrigger)setTimeout(function(){ScrollTrigger.refresh()},60);
 }));
 // magnetic buttons
-document.querySelectorAll('.btn,.ghost').forEach(b=>{b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.28}px)`});b.addEventListener('mouseleave',()=>b.style.transform='')});
+document.querySelectorAll('.btn,.ghost').forEach(b=>{let r=null,tick=false,cx=0,cy=0;
+ b.addEventListener('mouseenter',()=>{r=b.getBoundingClientRect()});
+ b.addEventListener('mousemove',e=>{cx=e.clientX;cy=e.clientY;if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;if(!r)r=b.getBoundingClientRect();b.style.transform=`translate(${(cx-r.left-r.width/2)*.18}px,${(cy-r.top-r.height/2)*.28}px)`})});
+ b.addEventListener('mouseleave',()=>{r=null;b.style.transform=''})});
 
 
 if(window.gsap && window.ScrollTrigger){
@@ -141,9 +155,9 @@ if(window.gsap && window.ScrollTrigger){
 .from('.stat',{y:30,opacity:0,stagger:.1,duration:.6},'-=.35')
  // Phone rotates + rises as you scroll (scrubbed 3D)
  gsap.to('.phone',{rotationY:14,rotationX:-5,y:-70,ease:'none',immediateRender:false,
- scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
- gsap.to('.bigword',{x:-160,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
- gsap.to('.badge-rot',{y:90,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
+ scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:.4}});
+ gsap.to('.bigword',{x:-160,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:.4}});
+ gsap.to('.badge-rot',{y:90,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:.4}});
  // Scroll-triggered entrances with IO + in-view failsafe: if ScrollTrigger
  // misses (anchor jump, pin offsets, CDN timing) the tween still plays, and
  // anything already in view is forced to its end state — never stuck at 0.
@@ -194,10 +208,10 @@ if(window.gsap && window.ScrollTrigger){
 
 // Animated thread canvas behind hero (subtle, human, not neon)
 (function(){const c=document.getElementById('thread');if(!c||innerWidth<900||matchMedia('(pointer:coarse)').matches)return;const x=c.getContext('2d');
-const DPR=Math.min(devicePixelRatio||1,1.5);let w,h,t=0,mx=.5,my=.5,visible=true,running=false;
+const DPR=Math.min(devicePixelRatio||1,1.25);let w,h,t=0,mx=.5,my=.5,visible=true,running=false,lastT=0;
 function size(){w=c.width=c.offsetWidth*DPR;h=c.height=c.offsetHeight*DPR}size();addEventListener('resize',size);
 addEventListener('mousemove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight},{passive:true});
-function draw(){if(!visible||document.hidden){running=false;return}running=true;t+=.008;x.clearRect(0,0,w,h);
+function draw(now){if(!visible||document.hidden){running=false;return}running=true;if(now&&now-lastT<33){requestAnimationFrame(draw);return}lastT=now||0;t+=.016;x.clearRect(0,0,w,h);
  for(let k=0;k<3;k++){x.beginPath();x.strokeStyle=`rgba(92,107,60,${.34-k*.09})`;x.lineWidth=1.4*DPR;
  for(let i=0;i<=60;i++){const px=i/60*w;const py=h*(.62+k*.09)+Math.sin(i*.24+t*2+k*1.7)*34*DPR+(my-.5)*70*DPR*Math.sin(i/60*Math.PI);i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}
  const i=(t*9)%60,px=i/60*w,py=h*.62+Math.sin(i*.24+t*2)*34*DPR;
@@ -217,13 +231,13 @@ document.addEventListener('visibilitychange',kick);kick();
 if(window.gsap&&window.ScrollTrigger&&innerWidth>900&&document.querySelector('.work .cards')){
  const cards=document.querySelector('.work .cards');
  const dist=()=>cards?cards.scrollWidth-innerWidth+120:0;
- window.__workTween=gsap.to(cards,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.work',start:'top top',end:()=>'+='+Math.round(dist()*.45),scrub:.5,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
+ window.__workTween=gsap.to(cards,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.work',start:'top top',end:()=>'+='+Math.round(dist()*.45),scrub:.3,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
 }
 
 
 // Preloader counter now runs in start() before CDN loads (failsafe).
 // Smooth scrolling (Lenis) + GSAP sync
-if(window.Lenis){const lenis=new Lenis({lerp:.14,smoothWheel:true,syncTouch:false});
+if(window.Lenis){const lenis=new Lenis({lerp:.18,smoothWheel:true,syncTouch:false,wheelMultiplier:1.05});
  function raf(t){lenis.raf(t);requestAnimationFrame(raf)}requestAnimationFrame(raf);
  if(window.ScrollTrigger)lenis.on('scroll',ScrollTrigger.update);}
 // Custom cursor with trailing ring
@@ -272,7 +286,9 @@ if(window.Lenis){const lenis=new Lenis({lerp:.14,smoothWheel:true,syncTouch:fals
 // longer leave elements sheared at rest.
 if(matchMedia('(pointer:fine)').matches)(function(){let last=scrollY,skew=0,skewRun=false,lastMove=0;
  const els=document.querySelectorAll('.row,.post');
+ const visEls=new Set();
  els.forEach(e=>e.classList.add('skewable'));
+ if('IntersectionObserver' in window){const sio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)visEls.add(en.target);else{visEls.delete(en.target);if(en.target.style.transform.indexOf('skewY')>-1)en.target.style.transform=''}}));els.forEach(e=>sio.observe(e))}else els.forEach(e=>visEls.add(e));
  function clearSkew(){skew=0;els.forEach(e=>{if(e.style.transform.indexOf('skewY')>-1)e.style.transform=''});
   document.querySelectorAll('.work .card').forEach(c=>{if(c.style.transform.indexOf('skewY')>-1)c.style.transform=''})}
  window.__resetSkew=function(){clearSkew()};
@@ -282,7 +298,7 @@ if(matchMedia('(pointer:fine)').matches)(function(){let last=scrollY,skew=0,skew
   const target=idle?0:Math.max(-1.4,Math.min(1.4,v*.022));
   skew+=(target-skew)*(idle?.2:.14);
   if(idle&&Math.abs(skew)<.01){clearSkew();skewRun=false;return}
-  els.forEach(e=>e.style.transform=`skewY(${skew.toFixed(3)}deg)`);
+  visEls.forEach(e=>e.style.transform=`skewY(${skew.toFixed(3)}deg)`);
   requestAnimationFrame(loop)}
  function kick(){lastMove=performance.now();if(!skewRun){skewRun=true;last=scrollY;requestAnimationFrame(loop)}}
  addEventListener('scroll',kick,{passive:true});
@@ -306,7 +322,7 @@ if(window.gsap&&window.ScrollTrigger){
  // Process steps stack like cards while scrolling
  document.querySelectorAll('.step').forEach((s,i)=>{
  gsap.to(s,{scale:1-i*.03,opacity:1-i*.12,ease:'none',
- scrollTrigger:{trigger:s,start:'top 30%',end:'bottom top',scrub:1}});});
+ scrollTrigger:{trigger:s,start:'top 30%',end:'bottom top',scrub:.4}});});
 }
 
 
@@ -336,7 +352,7 @@ addEventListener('click',e=>{const cols=['#8a6d1f','#5c6b3c','#d9b45c','#20241d'
  secs.forEach(s=>io.observe(s))})();
 // Back-to-top button
 (function(){const b=document.getElementById('totop');
- addEventListener('scroll',()=>b.classList.toggle('show',scrollY>700),{passive:true});
+ let btTick=false;addEventListener('scroll',()=>{if(btTick)return;btTick=true;requestAnimationFrame(()=>{btTick=false;b.classList.toggle('show',scrollY>700)})},{passive:true});
  b.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}))})();
 
 
@@ -375,9 +391,12 @@ addEventListener('click',e=>{const cols=['#8a6d1f','#5c6b3c','#d9b45c','#20241d'
  {transform:'translateY(0) rotateX(0)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,1.4,.3,1)'})}},2600)})();
 // Card glare follows mouse
 document.querySelectorAll('.card').forEach(c=>{const g=document.createElement('div');g.className='glare';c.appendChild(g);
- c.addEventListener('mousemove',e=>{const b=c.getBoundingClientRect();
- c.style.setProperty('--gx',((e.clientX-b.left)/b.width*100)+'%');
- c.style.setProperty('--gy',((e.clientY-b.top)/b.height*100)+'%')})});
+ let b=null,tick=false,cx=0,cy=0;
+ c.addEventListener('mouseenter',()=>{b=c.getBoundingClientRect()});
+ c.addEventListener('mousemove',e=>{cx=e.clientX;cy=e.clientY;if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;if(!b)b=c.getBoundingClientRect();
+ c.style.setProperty('--gx',((cx-b.left)/b.width*100)+'%');
+ c.style.setProperty('--gy',((cy-b.top)/b.height*100)+'%')})});
+ c.addEventListener('mouseleave',()=>{b=null})});
 
 
 // FINAL PACK: button ripples
@@ -414,7 +433,7 @@ document.querySelectorAll('.menu a[href^="#"],#dots a').forEach(a=>a.addEventLis
 function globe(){
 // Lightweight canvas wireframe globe (replaces ~600KB Three.js, same gold/olive look)
 (function(){const cv=document.getElementById('gl');if(!cv)return;const x=cv.getContext('2d');
-const DPR=Math.min(devicePixelRatio||1,1.5);let W,H,mx=0,my=0,tx=0,ty=0,vis=true,run=false,last=0;
+const DPR=Math.min(devicePixelRatio||1,1.25);let W,H,mx=0,my=0,tx=0,ty=0,vis=true,run=false,last=0;
 const stars=[];for(let i=0;i<140;i++)stars.push([Math.random(),Math.random(),Math.random()*1.6+.4]);
 function size(){W=cv.width=cv.clientWidth*DPR;H=cv.height=cv.clientHeight*DPR}size();addEventListener('resize',size);
 addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});

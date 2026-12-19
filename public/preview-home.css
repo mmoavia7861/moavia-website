@@ -273,3 +273,7 @@ section{padding-top:36px;padding-bottom:36px}
 
 @media(pointer:coarse){#cdot,#cring,#glow{display:none!important}}
 @media(max-width:900px){.work .cards{overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px}.work .card{scroll-snap-align:start}}
+/* Scroll smoothness: GPU layers only for continuously-transformed pieces */
+.work .cards{will-change:transform}
+.marquee-track{will-change:transform}
+#thread,#gl{contain:strict}
