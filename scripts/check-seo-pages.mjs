@@ -27,11 +27,11 @@ check(effectJs.includes("prefers-reduced-motion: reduce"), 'cursor must respect 
 const visualCss=read('portfolio-premium.css');
 check(visualCss.includes('prefers-reduced-motion:reduce'),'portfolio transitions must respect reduced motion');
 check(visualCss.includes('.premium-hero') && visualCss.includes('.premium-skills-grid'),'portfolio visual system missing');
-check(root.includes('href="/preview-home.css?v=20261219b"'),'homepage preview stylesheet missing');
+check(root.includes('href="/preview-home.css?v=20261219c"'),'homepage preview stylesheet missing');
 check(effectJs.includes("pointerType !== 'mouse'"), 'cursor must ignore touch input');
 check(effectJs.includes("pointer-events: none") || effectCss.includes('pointer-events: none'), 'cursor must not intercept clicks');
 check(!effectCss.includes('cursor: none'), 'native cursor must remain accessible');
-check(root.includes('src="/preview-home.js?v=20261219b"'), 'preview animation pack missing on homepage');
+check(root.includes('src="/preview-home.js?v=20261219c"'), 'preview animation pack missing on homepage');
 check(!read('theme.css').includes('data-theme="dark"'), 'dark mode must stay removed (remake decision)');
 check(read('theme.css').includes('#F7F3EA') && read('theme.css').includes('#20241D') && read('theme.css').includes('#8A6D1F'), 'bone/olive/ochre palette missing');
 check(read('preview-home.js').includes('prefers-reduced-motion') && read('preview-pack.js').includes('prefers-reduced-motion'), 'preview animations must respect reduced motion');
@@ -87,7 +87,7 @@ for(const route of routes){
  check(html.includes('href="'+base+route+'"'),'canonical missing: '+route);
  check(html.includes('href="/hire-me/">Services</a>'),'Services link missing: '+route);
  check(html.includes('src="/theme-init.js"'),'theme init missing on page: '+route);
- check(html.includes('src="/inner-bundle.js?v=20261219b"') && html.includes('href="/inner-bundle.css?v=20261219b"'),'bundled inner pack missing on page: '+route);
+ check(html.includes('src="/inner-bundle.js?v=20261219c"') && html.includes('href="/inner-bundle.css?v=20261219c"'),'bundled inner pack missing on page: '+route);
  check(!/islamabad|pakistan/i.test(html),'removed location words on page: '+route);
  if(route==='/projects/') {
   check(!html.includes('href="/projects/ranknova/"'),'RankNova must be hidden from the project directory');

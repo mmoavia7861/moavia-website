@@ -11,7 +11,7 @@ const root = join(process.cwd(), 'dist');
 for (const asset of ['cursor-effect.js', 'cursor-effect.css', 'theme-init.js', 'theme-switcher.js', 'theme.css', 'portfolio-premium.css', 'preview-home.css', 'preview-home.js', 'preview-pack.css', 'preview-pack.js']) {
   if (!existsSync(join(root, asset))) throw new Error('Missing shared public asset: ' + asset);
 }
-const snippet = '<script src="/theme-init.js"></script><link rel="stylesheet" href="/inner-bundle.css?v=20261219b"><script src="/inner-bundle.js?v=20261219b" defer></script>';
+const snippet = '<script src="/theme-init.js"></script><link rel="stylesheet" href="/inner-bundle.css?v=20261219c"><script src="/inner-bundle.js?v=20261219c" defer></script>';
 const analyticsSnippet = '<script src="/analytics-consent.js" defer></script>';
 let count = 0;
 function visit(folder) {

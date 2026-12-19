@@ -39,18 +39,28 @@ function forceVisibleInView(){
  if(document.hidden)return;
  if(!__fvList)__fvList=[].slice.call(document.querySelectorAll('.stack span,.step,.post,.row,.card,.faq details,.about-grid > *,.why table tr,.contact > *,section h2,.reveal'));
  __fvList.forEach(function(e){
-  if(__fvDone.has(e))return;
   var r=e.getBoundingClientRect();
+  // Process cards: hard guarantee, checked every 300ms and NEVER marked
+  // done early. (Old bug: failsafe armed before the GSAP CDN loaded, saw
+  // cards at opacity 1, marked them done — then gsap.from() set opacity 0
+  // and nothing ever forced them back.) Any .step in/near the viewport
+  // for >1s is pinned to opacity 1 !important, GSAP state aside.
+  if(e.classList.contains('step')){
+   if(r.bottom<=-innerHeight*.25||r.top>=innerHeight*1.25){__seenAt.delete(e);return}
+   var snow=Date.now();
+   if(!__seenAt.has(e)){__seenAt.set(e,snow);return}
+   if(snow-__seenAt.get(e)>1000){
+    e.style.setProperty('opacity','1','important');
+    e.style.setProperty('visibility','visible','important');
+   }
+   return}
+  if(__fvDone.has(e))return;
   if(r.bottom<=0||r.top>=innerHeight){__seenAt.delete(e);return}
   var op=parseFloat(getComputedStyle(e).opacity);
-  // Process cards must end fully opaque: a faint "ghost" (>0.05) is still
-  // broken, so .step is only done at >=0.95 and gets a longer grace period
-  // for its staggered entrance before the failsafe forces it visible.
-  var isStep=e.classList.contains('step');
-  if(op>(isStep?0.95:0.05)){__seenAt.delete(e);__fvDone.add(e);return}
+  if(op>0.05){__seenAt.delete(e);__fvDone.add(e);return}
   var now=Date.now();
   if(!__seenAt.has(e)){__seenAt.set(e,now);return}
-  if(now-__seenAt.get(e)>(isStep?1400:700)){
+  if(now-__seenAt.get(e)>700){
    e.classList.add('in');__fvDone.add(e);
    e.style.setProperty('opacity','1','important');
    e.style.setProperty('transform','none','important');
@@ -87,7 +97,7 @@ function splitManifesto(){
 function start(){
  armReveal();
  splitManifesto();
- setInterval(forceVisibleInView,800);
+ setInterval(forceVisibleInView,300);
  // Fast preloader: ~0.15s counter + slide, 1s hard failsafe, never blocks.
  (function(){var n=0,el=document.getElementById('lpct');
   var iv=setInterval(function(){n+=24+Math.ceil(Math.random()*14);if(n>=100){n=100;clearInterval(iv);clearLoader()}if(el)el.textContent=n+'%'},30);
@@ -195,7 +205,10 @@ if(window.gsap && window.ScrollTrigger){
  // Work cards flip up in 3D stagger
  scrollFrom('.card',{y:54,opacity:0,rotationX:22,stagger:.08,duration:.6,ease:'power3.out'},'.cards','top 94%');
  // Process + blog cards pop with rotation
- scrollFrom('.step',{y:70,opacity:0,rotation:-3,stagger:.12,duration:.8,ease:'back.out(1.6)'},'.process','top 92%');
+ // Process cards: transform-only entrance. Opacity is never animated on
+ // .step — gsap.from() opacity:0 + a missed/late ScrollTrigger left them
+ // invisible in real Chrome while headless (CDN blocked) looked fine.
+ scrollFrom('.step',{y:70,rotation:-3,stagger:.12,duration:.8,ease:'back.out(1.6)'},'.process','top 92%');
  scrollFrom('.post',{y:70,opacity:0,stagger:.13,duration:.8,ease:'power3.out'},'.blog','top 92%');
  // FAQ rows fade-slide
  scrollFrom('.faq details',{x:60,opacity:0,stagger:.1,duration:.7,ease:'power2.out'},'.faq','top 92%');
@@ -323,12 +336,11 @@ if(window.gsap&&window.ScrollTrigger){
  scrollTrigger:{trigger:'.footer-big',start:'top 92%',once:true}});
  setTimeout(function(){var fb=document.querySelector('.footer-big');
   if(fb&&fb.getBoundingClientRect().top<innerHeight)fbTween.progress(1)},3500);
- // Process steps stack like cards while scrolling. fromTo + immediateRender
- // false is essential: a plain gsap.to() created while the entrance tween
- // holds the cards at opacity 0 records 0 as its start value, so the scrub
- // then pins them as faint ghosts instead of fading from full opacity.
+ // Process steps stack like cards while scrolling — scale only. Scrub
+ // opacity control on .step is removed entirely: it held cards as faint
+ // ghosts (0.64-0.88) and fought the entrance tween over the same prop.
  document.querySelectorAll('.step').forEach((s,i)=>{
- gsap.fromTo(s,{scale:1,opacity:1},{scale:1-i*.03,opacity:1-i*.12,ease:'none',immediateRender:false,
+ gsap.fromTo(s,{scale:1},{scale:1-i*.03,ease:'none',immediateRender:false,
  scrollTrigger:{trigger:s,start:'top 30%',end:'bottom top',scrub:.4}});});
 }
 
