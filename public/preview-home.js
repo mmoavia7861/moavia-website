@@ -43,10 +43,14 @@ function forceVisibleInView(){
   var r=e.getBoundingClientRect();
   if(r.bottom<=0||r.top>=innerHeight){__seenAt.delete(e);return}
   var op=parseFloat(getComputedStyle(e).opacity);
-  if(op>0.05){__seenAt.delete(e);__fvDone.add(e);return}
+  // Process cards must end fully opaque: a faint "ghost" (>0.05) is still
+  // broken, so .step is only done at >=0.95 and gets a longer grace period
+  // for its staggered entrance before the failsafe forces it visible.
+  var isStep=e.classList.contains('step');
+  if(op>(isStep?0.95:0.05)){__seenAt.delete(e);__fvDone.add(e);return}
   var now=Date.now();
   if(!__seenAt.has(e)){__seenAt.set(e,now);return}
-  if(now-__seenAt.get(e)>700){
+  if(now-__seenAt.get(e)>(isStep?1400:700)){
    e.classList.add('in');__fvDone.add(e);
    e.style.setProperty('opacity','1','important');
    e.style.setProperty('transform','none','important');
@@ -319,9 +323,12 @@ if(window.gsap&&window.ScrollTrigger){
  scrollTrigger:{trigger:'.footer-big',start:'top 92%',once:true}});
  setTimeout(function(){var fb=document.querySelector('.footer-big');
   if(fb&&fb.getBoundingClientRect().top<innerHeight)fbTween.progress(1)},3500);
- // Process steps stack like cards while scrolling
+ // Process steps stack like cards while scrolling. fromTo + immediateRender
+ // false is essential: a plain gsap.to() created while the entrance tween
+ // holds the cards at opacity 0 records 0 as its start value, so the scrub
+ // then pins them as faint ghosts instead of fading from full opacity.
  document.querySelectorAll('.step').forEach((s,i)=>{
- gsap.to(s,{scale:1-i*.03,opacity:1-i*.12,ease:'none',
+ gsap.fromTo(s,{scale:1,opacity:1},{scale:1-i*.03,opacity:1-i*.12,ease:'none',immediateRender:false,
  scrollTrigger:{trigger:s,start:'top 30%',end:'bottom top',scrub:.4}});});
 }
 
